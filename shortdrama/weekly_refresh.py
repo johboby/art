@@ -1,30 +1,26 @@
 #!/usr/bin/env python3
-"""CYCU 短剧频道 · 每周自动更新（重建版）
+"""CYCU 视频频道 · 每周自动更新
 
 职责：
-  1. 校验 index.html 中 VIDEO_POOL 视频源池的可用性（HTTP 200 video/*）
-  2. 剔除失效源（池内剩余不足 3 个则中止，不发布坏页面）
-  3. 更新「本周更新」日期 -> 页面按 ISO 周数自动轮换片源
+  1. 运行 fetch_videos.py 从 B站公开 API 重新抓取真实高清视频（封面/播放量/时长/UP主）
+  2. 抓取失败（<3 条）则中止，不发布坏页面
+  3. 更新「本周更新」日期
   4. 打包静态源目录并重新部署到 Trae 站点
 """
 import datetime
-import json
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.request
 
-PAGE = pathlib.Path("/workspace/shortdrama/public/index.html")
-ASSETS = pathlib.Path("/workspace/shortdrama/public/assets")
+ROOT = pathlib.Path("/workspace/shortdrama")
+PUB = ROOT / "public"
+ASSETS = PUB / "assets"
 CLI = "/data/user/plugins/trae-remote-official/deployment/0.0.59/skills/deployment/scripts/trae-deploy"
 SITE = "37s86r34m6t1duf6m43"
-TITLE = "CYCU 短剧频道 · 在线播放"
-MIN_POOL = 3
-UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+TITLE = "CYCU 视频频道 · 精选高清"
+MIN_VIDEOS = 3
 
 
 def today_shanghai():
@@ -35,65 +31,44 @@ def today_shanghai():
         return datetime.datetime.now().strftime("%Y-%m-%d")
 
 
-def url_ok(url, timeout=12):
-    """HEAD 优先，退化 Range GET。"""
-    for method, extra in (("HEAD", {}), ("GET", {"Range": "bytes=0-1024"})):
-        try:
-            req = urllib.request.Request(
-                url, method=method, headers={"User-Agent": UA, **extra})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                if 200 <= r.status < 300:
-                    return True
-        except Exception:
-            continue
-    return False
-
-
-def check_pool(html):
-    block = re.search(r"const VIDEO_POOL = \[(.*?)\n\];", html, re.S)
-    if not block:
-        print("[warn] 未找到 VIDEO_POOL，跳过源校验")
-        return html, []
-
-    removed, kept = [], []
-    for line in block.group(1).split("\n"):
-        m = re.search(r'"([^"]+)"', line)
-        if not m or 'https' not in line:
-            kept.append(line)
-            continue
-        url = m.group(1)
-        if url_ok(url):
-            kept.append(line)
-        else:
-            removed.append(url)
-            print(f"[remove] 失效源剔除: {url}")
-
-    alive = sum(1 for l in kept if '"https' in l)
-    if alive < MIN_POOL:
-        print(f"[error] 可用源仅 {alive} 个 (<{MIN_POOL})，中止发布")
+def fetch():
+    print("[fetch] 抓取 B站真实视频数据…")
+    r = subprocess.run([sys.executable, str(ROOT / "fetch_videos.py")],
+                       capture_output=True, text=True)
+    print(r.stdout.strip())
+    if r.returncode != 0:
+        print(r.stderr.strip())
+        print("[error] 数据抓取失败")
         sys.exit(1)
+    js = (PUB / "data.js").read_text(encoding="utf-8")
+    n = js.count('"bvid"')
+    if n < MIN_VIDEOS:
+        print(f"[error] 仅 {n} 条视频 (<{MIN_VIDEOS})，中止发布")
+        sys.exit(1)
+    return n
 
-    new_block = "const VIDEO_POOL = [" + "\n".join(kept) + "\n];"
-    return html[:block.start()] + new_block + html[block.end():], removed
 
-
-def update_date(html):
+def update_date():
     today = today_shanghai()
+    html = (PUB / "index.html").read_text(encoding="utf-8")
+    import re
     html, n = re.subn(
-        r'(<span id="weekUpdatedAt"[^>]*>)[^<]*(</span>)',
-        lambda m: m.group(1) + "本周更新 · " + today + m.group(2), html)
-    if not n:
-        print("[warn] 未找到 weekUpdatedAt 标记")
-    return html, today
+        r'(id="updNote"[^>]*>)[^<]*(</span>)',
+        lambda m: m.group(1) + "本周更新 " + today + m.group(2), html)
+    (PUB / "index.html").write_text(html, encoding="utf-8")
+    print(f"[date] 本周更新 -> {today}" + ("" if n else "  (未命中标记，跳过)"))
 
 
-def deploy(html):
+def deploy():
     dst = pathlib.Path(tempfile.mkdtemp(prefix="trae-weekly-"))
     pub = dst / "public"
     pub.mkdir(parents=True)
-    (pub / "index.html").write_text(html, encoding="utf-8")
-    if ASSETS.is_dir():
-        shutil.copytree(ASSETS, pub / "assets", dirs_exist_ok=True)
+    for f in PUB.rglob("*"):
+        if f.is_file():
+            rel = f.relative_to(PUB)
+            tgt = pub / rel
+            tgt.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, tgt)
 
     cfg = pathlib.Path("/tmp/trae-exec-config.json")
     if not cfg.exists() or cfg.read_text(encoding="utf-8").strip() != "{}":
@@ -112,7 +87,7 @@ def deploy(html):
          "--source-dir", str(dst),
          "--execution-config", str(cfg),
          "--title", TITLE,
-         "--description", f"每周自动更新 {today_shanghai()} · 视频源轮换",
+         "--description", f"每周自动更新 {today_shanghai()} · B站真实数据抓取",
          "--app-tags", "167"],
         capture_output=True, text=True)
     print(out.stdout)
@@ -121,6 +96,7 @@ def deploy(html):
         print("[error] deployments create 失败")
         sys.exit(1)
 
+    import json
     dep_id = None
     for line in out.stdout.splitlines():
         line = line.strip()
@@ -128,7 +104,7 @@ def deploy(html):
             dep_id = json.loads(line)["data"].get("deployment_id")
             break
     if not dep_id:
-        m = re.search(r'"deployment_id":"(dep_[0-9a-f]+)"', out.stdout)
+        m = __import__("re").search(r'"deployment_id":"(dep_[0-9a-f]+)"', out.stdout)
         dep_id = m.group(1) if m else None
     if not dep_id:
         print("[error] 无法解析 deployment_id")
@@ -146,14 +122,10 @@ def deploy(html):
 
 
 def main():
-    html = PAGE.read_text(encoding="utf-8")
-    html, removed = check_pool(html)
-    html, today = update_date(html)
-    PAGE.write_text(html, encoding="utf-8")
-    print(f"[date] 本周更新 -> {today}")
-    deploy(html)
-    if removed:
-        print(f"[note] 本次剔除失效源 {len(removed)} 个")
+    n = fetch()
+    update_date()
+    deploy()
+    print(f"[note] 本次更新收录 {n} 条真实视频")
 
 
 if __name__ == "__main__":
