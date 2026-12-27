@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="CYCU 短剧实验室 · 以科研视角展演的短剧作品陈列馆">
+<meta name="keywords" content="CYCU,短剧,short drama,科研风,极简,陈列馆">
+<title>短剧陈列馆 · CYCU 短剧实验室</title>
+<style>
+  :root{
+    --z50:#fafafa; --z100:#f4f4f5; --z200:#e4e4e7; --z300:#d4d4d8;
+    --z400:#a1a1aa; --z500:#71717a; --z600:#52525b; --z700:#3f3f46;
+    --z800:#27272a; --z900:#18181b;
+    --ink:#18181b; --muted:#71717a;
+    --bg:#f4f4f5;
+    --glass:rgba(255,255,255,.62);
+    --glass-strong:rgba(255,255,255,.82);
+    --stroke:rgba(0,0,0,.08);
+    --stroke-strong:rgba(0,0,0,.14);
+    --shadow:0 1px 2px rgba(24,24,27,.04),0 12px 30px -18px rgba(24,24,27,.22);
+    --shadow-lift:0 2px 4px rgba(24,24,27,.06),0 18px 40px -16px rgba(24,24,27,.30);
+    --r-sm:8px; --r-md:14px; --r-lg:20px;
+    --font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",
+            "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono: "SF Mono","JetBrains Mono","Fira Code",Consolas,ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* subtle graph-paper research backdrop */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(39,39,42,.06), transparent 60%),
+      linear-gradient(var(--bg),var(--bg));
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(rgba(24,24,27,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(24,24,27,.035) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 40%,transparent 85%);
+    -webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 40%,transparent 85%);
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  /* ===== top bar ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(150%) blur(14px);
+    -webkit-backdrop-filter:saturate(150%) blur(14px);
+    background:var(--glass-strong);
+    border-bottom:1px solid var(--stroke);
+  }
+  .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{
+    width:34px;height:34px;border-radius:var(--r-sm);
+    background:linear-gradient(135deg,var(--z800),var(--z600));
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;
+    letter-spacing:.5px;font-family:var(--mono);
+    box-shadow:var(--shadow);
+  }
+  .brand b{font-size:15px;font-weight:700;letter-spacing:.3px}
+  .brand span{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:1px}
+  .nav{display:flex;align-items:center;gap:6px}
+  .nav a{
+    font-size:13px;color:var(--z600);text-decoration:none;font-weight:500;
+    padding:8px 12px;border-radius:var(--r-sm);transition:.2s;
+  }
+  .nav a:hover{background:var(--z100);color:var(--ink)}
+  .chip-tag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--z500);
+    border:1px solid var(--stroke);padding:5px 9px;border-radius:var(--r-sm);
+    background:rgba(255,255,255,.4);
+  }
+  @media(max-width:640px){.brand span{display:none}.nav .hide-sm{display:none}}
+
+  /* ===== hero ===== */
+  .hero{padding:64px 0 40px}
+  .hero .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--z500);
+    text-transform:uppercase;margin-bottom:18px;
+  }
+  .hero .kicker::before{content:"";width:22px;height:1px;background:var(--z400)}
+  .hero h1{
+    font-size:clamp(34px,6vw,60px);font-weight:800;letter-spacing:-1px;line-height:1.05;
+    margin-bottom:18px;
+  }
+  .hero h1 em{font-style:normal;background:linear-gradient(180deg,var(--z700),var(--z900));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{max-width:640px;color:var(--z600);font-size:17px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+  .stat{
+    background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);
+    padding:18px 20px;backdrop-filter:blur(8px);box-shadow:var(--shadow);
+  }
+  .stat .n{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-1px}
+  .stat .n small{font-size:15px;color:var(--z500);font-weight:500}
+  .stat .l{font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* section head */
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:54px 0 22px}
+  .sec-head h2{font-size:24px;font-weight:700;letter-spacing:-.3px}
+  .sec-head h2 .sub{display:block;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--z500);letter-spacing:1.5px;margin-bottom:6px}
+  .filter{display:flex;flex-wrap:wrap;gap:8px}
+  .filter button{
+    font-family:inherit;font-size:13px;font-weight:500;color:var(--z600);
+    background:var(--glass);border:1px solid var(--stroke);border-radius:999px;
+    padding:7px 14px;cursor:pointer;transition:.2s;
+  }
+  .filter button:hover{border-color:var(--stroke-strong);color:var(--ink)}
+  .filter button.on{background:var(--z900);color:#fff;border-color:var(--z900)}
+  @media(max-width:640px){.filter button{padding:6px 11px}}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-lg);
+    overflow:hidden;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .3s;
+    opacity:1;
+  }
+  .card.hide{display:none}
+  .card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
+  .thumb{position:relative;aspect-ratio:16/9;background:var(--z100);overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+  .card:hover .thumb img{transform:scale(1.04)}
+  .thumb .ep{
+    position:absolute;top:12px;left:12px;font-family:var(--mono);font-size:11px;
+    letter-spacing:1px;color:#fff;background:rgba(24,24,27,.55);
+    backdrop-filter:blur(4px);padding:4px 9px;border-radius:999px;
+  }
+  .play{
+    position:absolute;inset:0;display:grid;place-items:center;
+    opacity:0;transition:opacity .3s;background:rgba(24,24,27,.18);
+  }
+  .card:hover .play{opacity:1}
+  .play i{
+    width:54px;height:54px;border-radius:50%;background:var(--glass-strong);
+    display:grid;place-items:center;box-shadow:var(--shadow-lift);
+  }
+  .play i svg{margin-left:3px}
+  .cbody{padding:18px 20px 20px}
+  .cmeta{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:.5px;margin-bottom:10px}
+  .cmeta .dot{width:4px;height:4px;border-radius:50%;background:var(--z400)}
+  .card h3{font-size:18px;font-weight:700;letter-spacing:-.2px;margin-bottom:6px}
+  .card p{font-size:13.5px;color:var(--z600);line-height:1.6;min-height:42px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .tag{font-size:11px;font-family:var(--mono);letter-spacing:.5px;color:var(--z600);
+       border:1px solid var(--stroke);border-radius:var(--r-sm);padding:4px 8px;background:rgba(255,255,255,.5)}
+  .progress{margin-top:16px}
+  .progress .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--z500);margin-bottom:6px}
+  .pbar{height:4px;border-radius:999px;background:var(--z200);overflow:hidden}
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--z700),var(--z400));border-radius:999px}
+
+  /* note + footer */
+  .note{margin:56px 0 0;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-lg);padding:26px 28px;box-shadow:var(--shadow)}
+  .note h4{font-size:15px;font-weight:700;margin-bottom:8px}
+  .note p{font-size:13.5px;color:var(--z600);max-width:720px}
+  footer{margin:64px 0 0;border-top:1px solid var(--stroke);padding:30px 0 48px;
+         display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+  footer .l{font-size:13px;color:var(--muted)}
+  footer .r{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--z400)}
+  [data-cat]{text-decoration:none}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <div class="mark">CY</div>
+      <b>CYCU 短剧实验室</b>
+      <span>SHORT&nbsp;DRAMAS</span>
+    </div>
+    <nav class="nav">
+      <a href="#works">陈列</a>
+      <a href="#note" class="hide-sm">说明</a>
+      <span class="chip-tag">v0.1 · 2026</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker">Research-grade Short Drama Archive</span>
+    <h1>以科研视角<br>陈列<em>短剧作品</em></h1>
+    <p class="lead">将每一部短剧视为一次可被记录、可被复盘的实验：固定的画幅、收敛的色彩、克制的版式。没有多余的装饰，只保留作品本身的结构与信息。</p>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="stat-works">06</div><div class="l">陈列作品</div></div>
+      <div class="stat"><div class="n">59<small> 集</small></div><div class="l">总集数</div></div>
+      <div class="stat"><div class="n">04</div><div class="l">创作方向</div></div>
+      <div class="stat"><div class="n">92<small>%</small></div><div class="l">完片率</div></div>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="sec-head">
+      <h2><span class="sub">CATALOGUE / 01</span>作品陈列</h2>
+      <div class="filter" id="filter">
+        <button class="on" data-f="all">全部</button>
+        <button data-f="悬疑">悬疑</button>
+        <button data-f="现实">现实</button>
+        <button data-f="治愈">治愈</button>
+        <button data-f="实验">实验</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="note">
+    <div class="sec-head"><h2><span class="sub">NOTES / 02</span>设计说明</h2></div>
+    <div class="note">
+      <h4>关于本陈列馆的视觉约束</h4>
+      <p>本页面刻意收敛色彩与圆角：全站仅使用中性 zinc 灰阶，面板采用玻璃质感（半透明 + 轻模糊），阴影保持低强度，圆角统一在 8 / 14 / 20 三档之内。视频以统一的 16:9 画幅呈现，播放控件克制地置于卡片之上，避免任何「AI 生成感」的堆砌与幻觉式装饰。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="l">© 2026 CYCU · 短剧实验室 — 作品与影像均为陈列示例</div>
+  <div class="r">DESIGN: ZINC / GLASS / MINIMAL</div>
+</footer>
+
+<script>
+  const WORKS = [
+    {t:"《破晓》",cat:"悬疑",ep:"E01–E12",len:"12 集 · 每集 3′",desc:"一场发生在凌晨四点的连环误判，主角试图在记忆被重置前找出真相。",tags:["都市","双线叙事"],prog:66,p:"poster-1.svg"},
+    {t:"《潮汐》",cat:"现实",ep:"E01–E08",len:"8 集 · 每集 4′",desc:"渔港里三代人的职业与情感随潮水进退，现实主义笔触。",tags:["纪实","长镜头"],prog:42,p:"poster-2.svg"},
+    {t:"《拾光》",cat:"治愈",ep:"E01–E10",len:"10 集 · 每集 2′30″",desc:"一家旧书店的每个顾客都在寻找遗失的一小段时间。",tags:["治愈","慢节奏"],prog:88,p:"poster-3.svg"},
+    {t:"《回声》",cat:"实验",ep:"E01–E06",len:"6 集 · 每集 5′",desc:"以声音驱动画面的科幻实验，画面是回声的可视化残响。",tags:["科幻","声音驱动"],prog:12,p:"poster-4.svg"},
+    {t:"《渡口》",cat:"现实",ep:"E01–E09",len:"9 集 · 每集 3′30″",desc:"一座江心渡口，白天摆渡人、夜晚摆渡记忆。",tags:["人文","地域"],prog:57,p:"poster-5.svg"},
+    {t:"《白噪》",cat:"治愈",ep:"E01–E07",len:"7 集 · 每集 2′",desc:"用白噪音与留白对抗信息过载的心理剧场。",tags:["心理","留白"],prog:24,p:"poster-6.svg"},
+  ];
+  const CATS = {"悬疑":{c:"#18181b",bg:"#27272a"},"现实":{c:"#18181b",bg:"#3f3f46"},"治愈":{c:"#18181b",bg:"#52525b"},"实验":{c:"#18181b",bg:"#71717a"}};
+  const grid = document.getElementById('grid');
+  function render(list){
+    grid.innerHTML = list.map(w=>{
+      const meta = CATS[w.cat];
+      return `
+      <article class="card" data-cat="${w.cat}">
+        <div class="thumb">
+          <img src="${w.p}" alt="${w.t} 海报" loading="lazy">
+          <span class="ep">${w.ep}</span>
+          <div class="play"><i>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7z" fill="#18181b"/></svg>
+          </i></div>
+        </div>
+        <div class="cbody">
+          <div class="cmeta">
+            <span style="width:6px;height:6px;border-radius:50%;background:${meta.bg}"></span>
+            <span>${w.cat}</span><span class="dot"></span><span>${w.len}</span>
+          </div>
+          <h3>${w.t}</h3>
+          <p>${w.desc}</p>
+          <div class="tags">${w.tags.map(t=>`<span class="tag">${t}</span>`).join('')}<span class="tag">${w.cat}</span></div>
+          <div class="progress">
+            <div class="row"><span>完片进度</span><span>${w.prog}%</span></div>
+            <div class="pbar"><i style="width:${w.prog}%"></i></div>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+  render(WORKS);
+
+  const filter = document.getElementById('filter');
+  filter.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    [...filter.children].forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    const f = b.dataset.f;
+    document.querySelectorAll('.card').forEach(c=>{
+      c.classList.toggle('hide', f!=='all' && c.dataset.cat!==f);
+    });
+  });
+</script>
+</body>
+</html>
