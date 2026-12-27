@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="CYCU 短剧频道 · 实时收录 B站等站优质高清视频">
-<meta name="keywords" content="CYCU,短剧,视频网站,B站,高清,排行">
+<meta name="description" content="CYCU 视频频道 · 实时收录 B站等站优质高清视频，站内播放">
+<meta name="keywords" content="CYCU,视频,短片,B站,高清,排行,频道">
 <title>CYCU 视频频道 · 精选高清</title>
 <style>
   :root{
@@ -33,13 +33,13 @@
     -webkit-backdrop-filter:saturate(150%) blur(14px);
     background:var(--glass-strong);border-bottom:1px solid var(--stroke)}
   .bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-  .brand{display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
   .mark{width:34px;height:34px;border-radius:var(--r-sm);
     background:linear-gradient(135deg,var(--z800),var(--z600));display:grid;place-items:center;
     color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;font-family:var(--mono);box-shadow:var(--shadow)}
   .brand b{font-size:15px;font-weight:700;letter-spacing:.3px}
   .brand span{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:1px}
-  .search{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--glass);
+  .search{flex:1;max-width:340px;display:flex;align-items:center;gap:8px;background:var(--glass);
     border:1px solid var(--stroke);border-radius:999px;padding:8px 14px}
   .search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
   .search input::placeholder{color:var(--z400)}
@@ -53,9 +53,10 @@
     border:1px solid var(--stroke);border-radius:999px;padding:7px 13px}
   .updatenote i{width:7px;height:7px;border-radius:50%;background:#22c55e;display:block;animation:pulse 2s infinite}
   @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{opacity:.55;box-shadow:0 0 0 5px rgba(34,197,94,0)}}
-  @media(max-width:840px){.brand span{display:none}.search{max-width:180px}}
-  @media(max-width:620px){.search{display:none}}
-  @media(max-width:520px){.nav .hide-sm{display:none}}
+  @media(max-width:900px){.brand span{display:none}}
+  @media(max-width:840px){.search{max-width:200px}}
+  @media(max-width:640px){.search{display:none}}
+  @media(max-width:560px){.nav .hide-sm{display:none}}
 
   /* ===== 轮播（真实封面大图）===== */
   .caro{position:relative;margin:22px 0 10px;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-lift)}
@@ -89,6 +90,25 @@
     .caro-nav{width:36px;height:36px}.caro-dots{right:20px;bottom:14px}
   }
 
+  /* ===== 统计条 ===== */
+  .statbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 4px}
+  .statcard{flex:1;min-width:140px;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:var(--r-md);padding:14px 18px;box-shadow:var(--shadow)}
+  .statcard b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;font-family:var(--mono)}
+  .statcard span{font-size:12px;color:var(--muted)}
+
+  /* ===== 频道导航 ===== */
+  .channels{display:flex;gap:10px;padding:16px 0 4px;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+  .channels::-webkit-scrollbar{display:none}
+  .channel{flex:none;width:120px;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:var(--r-md);padding:12px 14px;text-decoration:none;color:inherit;
+    transition:.2s;box-shadow:var(--shadow)}
+  .channel:hover{border-color:var(--stroke-strong);transform:translateY(-2px)}
+  .channel b{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
+  .channel span{font-family:var(--mono);font-size:10.5px;color:var(--z500)}
+  .channel.all{background:var(--z900);color:#fff;border-color:var(--z900)}
+  .channel.all span{color:rgba(255,255,255,.7)}
+
   /* ===== 分区 ===== */
   .sec{margin:38px 0}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px}
@@ -109,7 +129,7 @@
     border:1px solid var(--stroke);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
   .sort button.on{background:var(--z100);color:var(--ink);border-color:var(--stroke-strong)}
 
-  /* ===== 卡片网格（视频网站式竖版卡）===== */
+  /* ===== 卡片网格 ===== */
   .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
   @media(max-width:1180px){.grid{grid-template-columns:repeat(4,1fr)}}
   @media(max-width:840px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
@@ -163,6 +183,20 @@
     border:1px solid var(--stroke);border-radius:999px;padding:11px 30px;cursor:pointer;transition:.2s}
   .more-row button:hover{border-color:var(--stroke-strong);color:var(--ink)}
 
+  /* ===== 外部精选源 ===== */
+  .extrow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  @media(max-width:980px){.extrow{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.extrow{grid-template-columns:repeat(2,1fr)}}
+  .ext{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);padding:16px;
+    text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;
+    box-shadow:var(--shadow);transition:.25s}
+  .ext:hover{border-color:var(--stroke-strong);transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .ext .em{width:38px;height:38px;border-radius:var(--r-sm);background:var(--z900);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:13px;font-family:var(--mono)}
+  .ext b{font-size:14px;font-weight:700}
+  .ext p{font-size:12px;color:var(--z500);line-height:1.5}
+  .ext .go{font-family:var(--mono);font-size:10.5px;color:var(--z400);letter-spacing:.5px;margin-top:2px}
+
   /* ===== 底部 ===== */
   footer{margin:56px 0 0;border-top:1px solid var(--stroke);padding:28px 0 40px}
   .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
@@ -179,16 +213,17 @@
 <body id="top">
 <header>
   <div class="wrap bar">
-    <div class="brand">
+    <a class="brand" href="index.html">
       <div class="mark">CY</div>
       <div><b>CYCU 视频频道</b><br><span>SHORT DRAMA · HD PICKS</span></div>
-    </div>
+    </a>
     <label class="search">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input id="q" type="search" placeholder="搜索视频标题 / UP主…" autocomplete="off">
     </label>
     <nav class="nav">
       <a href="#top" data-sec="top" class="on">首页</a>
+      <a href="#latest" data-sec="latest" class="hide-sm">最新</a>
       <a href="#rank" data-sec="rank" class="hide-sm">排行榜</a>
       <a href="#my" data-sec="my" class="hide-sm">自制视频</a>
       <span class="updatenote"><i></i><span id="updNote">本周更新 2026-12-27</span></span>
@@ -198,6 +233,14 @@
 
 <main class="wrap">
 
+  <!-- 统计条 -->
+  <div class="statbar">
+    <div class="statcard"><b id="stCount">—</b><span>收录视频</span></div>
+    <div class="statcard"><b id="stCats">—</b><span>内容分区</span></div>
+    <div class="statcard"><b id="stUp">—</b><span>UP主</span></div>
+    <div class="statcard"><b id="stView">—</b><span>总播放量</span></div>
+  </div>
+
   <!-- 轮播：真实封面 -->
   <section class="caro" id="caro" aria-label="精选轮播">
     <div class="slides" id="slides"></div>
@@ -205,6 +248,9 @@
     <button class="caro-nav next" aria-label="下一张"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="caro-dots" id="dots"></div>
   </section>
+
+  <!-- 频道导航 -->
+  <div class="channels" id="channels"></div>
 
   <!-- 分类 + 排序 -->
   <div class="tabs" id="tabs">
@@ -225,19 +271,46 @@
     <div class="empty" id="empty" hidden><b>没有匹配的视频</b><p>换个关键词或分类试试</p></div>
   </section>
 
+  <!-- 最新收录 -->
+  <section class="sec" id="latest">
+    <div class="sec-head">
+      <div><span class="sub">02 · NEW</span><h2>最新收录</h2></div>
+      <span class="note">按发布时间排序 · 点击卡片进入播放页</span>
+    </div>
+    <div class="grid" id="newGrid"></div>
+  </section>
+
   <!-- 排行榜 -->
   <section class="sec" id="rank">
     <div class="sec-head">
-      <div><span class="sub">02 · RANK</span><h2>热播排行</h2></div>
+      <div><span class="sub">03 · RANK</span><h2>热播排行</h2></div>
       <span class="note">播放量实时排序 · 点击卡片进入播放页</span>
     </div>
     <div class="hrow" id="rankv"></div>
   </section>
 
+  <!-- UP主榜 -->
+  <section class="sec" id="up">
+    <div class="sec-head">
+      <div><span class="sub">04 · CREATORS</span><h2>UP主热榜</h2></div>
+      <span class="note">按收录播放量合计 · 点击查看该 UP主视频</span>
+    </div>
+    <div class="hrow" id="upv"></div>
+  </section>
+
+  <!-- 外部精选源 -->
+  <section class="sec" id="ext">
+    <div class="sec-head">
+      <div><span class="sub">05 · EXTERNAL</span><h2>外部精选源</h2></div>
+      <span class="note">直达各平台真实页面 · 站外入口</span>
+    </div>
+    <div class="extrow" id="extrow"></div>
+  </section>
+
   <!-- 自制视频（保留备用） -->
   <section class="sec" id="my">
     <div class="sec-head">
-      <div><span class="sub">03 · MY LIBRARY</span><h2>自制视频</h2></div>
+      <div><span class="sub">06 · MY LIBRARY</span><h2>自制视频</h2></div>
       <span class="note">自有内容 · 保留备用</span>
     </div>
     <div class="grid" id="myv"></div>
@@ -249,7 +322,7 @@
   <div class="wrap foot">
     <div>Copyright © 2026 CYCU 视频频道 · 极简科研风 · 数据与封面均来自 B站公开接口（外链引用，不占用本站存储）</div>
     <div class="fnav">
-      <a href="#picks">精选</a><a href="#rank">排行</a><a href="#my">自制</a>
+      <a href="#picks">精选</a><a href="#latest">最新</a><a href="#rank">排行</a><a href="#my">自制</a>
     </div>
   </div>
 </footer>
@@ -259,6 +332,7 @@
 const S = (window.SITE_DATA || {videos:[]});
 const VIDEOS = S.videos || [];
 const PLAY_PAGE = "watch.html?bvid=";
+const CHAN_PAGE = "channel.html?cat=";
 const SRC = S.sources || {};
 
 const fmt = {
@@ -281,6 +355,25 @@ const MYVIDEOS=[
 const myCover = t => "data:image/svg+xml;utf8,"+encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#e4e4e7"/><rect x="0" y="0" width="800" height="450" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#d4d4d8"/></linearGradient></defs><text x="56" y="230" font-family="Helvetica,Arial,'PingFang SC',sans-serif" font-size="44" font-weight="800" fill="#52525b">${esc(t)}</text><text x="56" y="300" font-family="Helvetica,Arial,sans-serif" font-size="15" letter-spacing="3" fill="#71717a">CYCU · 自制 · 保留备用</text></svg>`);
 
+/* 外部精选源（真实入口，直达各平台真实页面） */
+const EXTERNAL=[
+  {n:"哔哩哔哩",s:"BILI",d:"主源 · 站内内页播放，已收录 120+ 高清视频",u:"https://www.bilibili.com/v/popular/all"},
+  {n:"西瓜视频",s:"XG",d:"中视频平台 · 直达真实页面",u:"https://www.ixigua.com/"},
+  {n:"腾讯视频",s:"TQ",d:"影视剧综 · 直达真实页面",u:"https://v.qq.com/"},
+  {n:"芒果TV",s:"MG",d:"综艺剧集 · 直达真实页面",u:"https://www.mgtv.com/"},
+  {n:"央视网",s:"CCTV",d:"纪录片/新闻 · 直达真实页面",u:"https://tv.cctv.com/"}
+];
+
+function renderExt(){
+  document.getElementById("extrow").innerHTML=EXTERNAL.map(x=>`
+    <a class="ext" target="_blank" rel="noopener" href="${esc(x.u)}">
+      <div class="em">${x.s}</div>
+      <b>${esc(x.n)}</b>
+      <p>${esc(x.d)}</p>
+      <span class="go">访问外部 →</span>
+    </a>`).join("");
+}
+
 /* ================= 渲染 ================= */
 let state={cat:"全部",sort:"view",q:"",limit:18};
 
@@ -296,7 +389,7 @@ function filtered(){
 }
 
 function vcard(v){
-  return `<a class="vc" href="${PLAY_PAGE}${v.bvid}">
+  return `<a class="vc" href="${PLAY_PAGE}${v.bvid}&cat=${encodeURIComponent(v.tname)}">
     <div class="th">
       <img class="lazy" loading="lazy" src="${cover(v.pic)}" alt="${esc(v.title)}">
       <span class="tag">${esc(v.tname)}</span>
@@ -320,14 +413,35 @@ function renderGrid(){
   observeLazy();
 }
 
+function renderNew(){
+  const top=[...VIDEOS].sort((a,b)=>(b.pubdate||0)-(a.pubdate||0)).slice(0,12);
+  document.getElementById("newGrid").innerHTML=top.map(vcard).join("");
+}
+
 function renderRank(){
-  const top=[...VIDEOS].sort((a,b)=>(b.view||0)-(a.view||0)).slice(0,8);
+  const top=[...VIDEOS].sort((a,b)=>(b.view||0)-(a.view||0)).slice(0,10);
   document.getElementById("rankv").innerHTML=top.map((v,i)=>`
-    <a class="hc" href="${PLAY_PAGE}${v.bvid}">
+    <a class="hc" href="${PLAY_PAGE}${v.bvid}&cat=${encodeURIComponent(v.tname)}">
       <div class="th"><img class="lazy" loading="lazy" src="${cover(v.pic)}" alt="${esc(v.title)}">
         <span class="rank">#${i+1}</span></div>
       <div class="bd"><h3>${esc(v.title)}</h3>
         <div class="mt"><b>${esc(v.owner)}</b><i class="dot"></i><span>${fmt.view(v.view)} 播放</span></div></div>
+    </a>`).join("");
+}
+
+function renderUp(){
+  // 按 UP主汇总播放量
+  const map=new Map();
+  VIDEOS.forEach(v=>{const o=v.owner||"未知";const e=map.get(o)||{o,n:0,v:0};e.n++;e.v+=(v.view||0);map.set(o,e);});
+  const top=[...map.values()].sort((a,b)=>b.v-a.v).slice(0,10);
+  document.getElementById("upv").innerHTML=top.map((u,i)=>`
+    <a class="hc" href="${CHAN_PAGE}${encodeURIComponent(u.o)}">
+      <div class="th"><div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--z800),var(--z600));color:#fff">
+        <span style="font-family:var(--mono);font-weight:800;font-size:30px">#${i+1}</span>
+        <span style="font-size:12px;opacity:.8">${u.n} 条视频</span>
+      </div></div>
+      <div class="bd"><h3>${esc(u.o)}</h3>
+        <div class="mt"><b>${fmt.view(u.v)} 播放</b><i class="dot"></i><span>${u.n} 条收录</span></div></div>
     </a>`).join("");
 }
 
@@ -358,7 +472,7 @@ function renderCaro(){
           <span>${fmt.dur(v.duration)}</span><i style="width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.5)"></i>
           <span>${fmt.date(v.pubdate)}</span>
         </div>
-        <a class="btn-play" href="${PLAY_PAGE}${v.bvid}">
+        <a class="btn-play" href="${PLAY_PAGE}${v.bvid}&cat=${encodeURIComponent(v.tname)}">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>立即播放
         </a>
       </div>
@@ -366,11 +480,30 @@ function renderCaro(){
   document.getElementById("dots").innerHTML=top.map((_,i)=>`<i data-dot="${i}"></i>`).join("");
 }
 
+function renderChannels(){
+  const counts={};
+  VIDEOS.forEach(v=>{counts[v.tname]=(counts[v.tname]||0)+1;});
+  const cats=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const el=document.getElementById("channels");
+  el.innerHTML=`<a class="channel all" href="#picks"><b>全部视频</b><span>${VIDEOS.length} 条</span></a>`+
+    cats.map(([c,n])=>`<a class="channel" href="${CHAN_PAGE}${encodeURIComponent(c)}"><b>${esc(c)}</b><span>${n} 条</span></a>`).join("");
+}
+
 function renderCats(){
-  const cats=["全部",...Array.from(new Set(VIDEOS.map(v=>v.tname))).slice(0,9)];
+  const cats=["全部",...Array.from(new Set(VIDEOS.map(v=>v.tname))).slice(0,11)];
   const el=document.getElementById("tabs");
   const sort=el.querySelector(".sort").outerHTML;
   el.innerHTML=cats.map(c=>`<button class="tab${c===state.cat?" on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")+sort;
+}
+
+function renderStats(){
+  const cats=new Set(VIDEOS.map(v=>v.tname)).size;
+  const ups=new Set(VIDEOS.map(v=>v.owner)).size;
+  const views=VIDEOS.reduce((s,v)=>s+(v.view||0),0);
+  document.getElementById("stCount").textContent=VIDEOS.length;
+  document.getElementById("stCats").textContent=cats;
+  document.getElementById("stUp").textContent=ups;
+  document.getElementById("stView").textContent=fmt.view(views);
 }
 
 /* 轮播控制 */
@@ -391,7 +524,7 @@ function observeLazy(){
 
 /* ================= 事件 ================= */
 function init(){
-  renderCats();renderCaro();renderGrid();renderRank();renderMy();
+  renderStats();renderChannels();renderCats();renderCaro();renderGrid();renderNew();renderRank();renderUp();renderExt();renderMy();
   go(0);auto();
 
   document.getElementById("tabs").addEventListener("click",e=>{
@@ -419,7 +552,7 @@ function init(){
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)
     document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.sec===en.target.id));}),
     {rootMargin:"-40% 0px -50% 0px"});
-  ["top","rank","my"].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el);});
+  ["top","latest","rank","my"].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el);});
 
   // 自制视频占位提示
   document.getElementById("myv").addEventListener("click",e=>{

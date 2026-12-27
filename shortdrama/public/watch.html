@@ -107,6 +107,7 @@
       返回频道
     </a>
     <div class="brand"><div class="mark">CY</div><b>CYCU 视频频道</b></div>
+    <a class="back" id="backChan" href="index.html" style="margin-left:0;display:none">← 回该分区</a>
   </div>
 </header>
 
@@ -148,8 +149,18 @@ const fmt={
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cover=p=>(p||"").replace("http://","https://");
 
-const bvid=new URLSearchParams(location.search).get("bvid")||"";
+const params=new URLSearchParams(location.search);
+const bvid=params.get("bvid")||"";
+const backCat=params.get("cat")||""; // 从频道页进入时回跳
 const v=VIDEOS.find(x=>x.bvid===bvid);
+
+/* 回跳该分区 */
+(function(){
+  if(!backCat)return;
+  const b=document.getElementById("backChan");
+  b.href="channel.html?cat="+encodeURIComponent(backCat);
+  b.style.display="inline-flex";
+})();
 
 document.title=(v?v.title:"正在播放")+" · CYCU 视频频道";
 
@@ -207,7 +218,7 @@ document.title=(v?v.title:"正在播放")+" · CYCU 视频频道";
   if(v)list.sort((a,b)=>(a.tname===v.tname?0:1)-(b.tname===v.tname?0:1));
   list=list.slice(0,8);
   row.innerHTML=list.map(x=>`
-    <a class="vc" href="watch.html?bvid=${x.bvid}">
+    <a class="vc" href="watch.html?bvid=${x.bvid}&cat=${encodeURIComponent(x.tname)}">
       <div class="th"><img loading="lazy" src="${cover(x.pic)}" alt="${esc(x.title)}">
         <span class="tag">${esc(x.tname)}</span><span class="dur">${fmt.dur(x.duration)}</span></div>
       <div class="bd"><h3>${esc(x.title)}</h3>

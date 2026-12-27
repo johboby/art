@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """CYCU 短剧频道 · 从 B站公开 API 抓取真实高清视频数据
 
-- 综合排行榜（100 条）+ 热门推荐，去重后取前 N 条
+- 热门推荐（5 页×20）+ 综合排行榜（100 条）去重后取前 N 条
 - 输出 public/data.js（window.SITE_DATA = {...}），供 index.html / watch.html 加载
 - 不下载视频文件，仅引用外链（封面 + 播放器地址），不占用服务器存储
 """
 import json
 import pathlib
 import re
-import urllib.parse
 import urllib.request
 
 OUT = pathlib.Path("/workspace/shortdrama/public/data.js")
@@ -19,7 +18,8 @@ HDR = {
     "Referer": "https://www.bilibili.com",
     "Origin": "https://www.bilibili.com",
 }
-KEEP = 24
+KEEP = 120
+POPULAR_PAGES = 6
 
 
 def get(url):
@@ -39,9 +39,9 @@ def ranking_items():
 
 
 def popular_items():
-    """热门推荐。"""
+    """热门推荐，多页抓取以获得更大真实样本。"""
     out = []
-    for pn in (1, 2):
+    for pn in range(1, POPULAR_PAGES + 1):
         try:
             d = get(f"https://api.bilibili.com/x/web-interface/popular?ps=20&pn={pn}")
             out.extend(d.get("data", {}).get("list", []) or [])
@@ -82,12 +82,12 @@ def fmt_watch(v):
 
 def main():
     pool, seen = [], set()
-    for it in ranking_items():
-        n = norm(it, "排行榜")
-        if n and n["bvid"] not in seen:
-            seen.add(n["bvid"]); pool.append(n)
     for it in popular_items():
         n = norm(it, "热门")
+        if n and n["bvid"] not in seen:
+            seen.add(n["bvid"]); pool.append(n)
+    for it in ranking_items():
+        n = norm(it, "排行榜")
         if n and n["bvid"] not in seen:
             seen.add(n["bvid"]); pool.append(n)
 
@@ -98,6 +98,7 @@ def main():
     pool = pool[:KEEP]
 
     data = {
+        "total": len(pool),
         "videos": pool,
         "sources": {
             "player": "https://player.bilibili.com/player.html?bvid={bvid}&autoplay=1",
@@ -111,7 +112,7 @@ def main():
         encoding="utf-8",
     )
     print(f"[ok] {len(pool)} 条真实视频 -> {OUT} ({OUT.stat().st_size} bytes)")
-    for i, v in enumerate(pool[:5], 1):
+    for i, v in enumerate(pool[:8], 1):
         print(f"  {i}. [{v['tname']}] {v['title'][:34]} | {v['owner']} | "
               f"{fmt_watch(v['view'])} 播放 | {v['duration']}s")
 
