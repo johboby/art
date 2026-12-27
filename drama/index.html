@@ -214,6 +214,125 @@
   .bcard .tx b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}
   .bcard .tx span{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.72)}
 
+  /* ===== source badge ===== */
+  .src{
+    position:absolute;left:8px;top:8px;z-index:2;
+    font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#fff;
+    background:rgba(24,24,27,.62);backdrop-filter:blur(4px);
+    padding:3px 8px;border-radius:var(--r-sm);
+  }
+
+  /* ===== embed grid ===== */
+  .egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:960px){.egrid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.egrid{grid-template-columns:1fr}}
+  .ecard{
+    background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);
+    overflow:hidden;box-shadow:var(--shadow);
+    transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s;
+  }
+  .ecard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
+  .ecard .frame{position:relative;aspect-ratio:16/9;background:var(--z100)}
+  .ecard .frame iframe{
+    position:absolute;inset:0;width:100%;height:100%;border:0;display:block;
+  }
+  .ecard .body{padding:12px 14px 14px}
+  .ecard .src-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .ecard .src-line .from{
+    font-family:var(--mono);font-size:10px;letter-spacing:1px;
+    color:var(--z600);background:var(--z100);border:1px solid var(--stroke);
+    padding:2px 8px;border-radius:999px;
+  }
+  .ecard .src-line .dur{font-family:var(--mono);font-size:11px;color:var(--z500)}
+  .ecard h3{font-size:14px;font-weight:700;margin-bottom:6px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ecard .sub{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--z500)}
+  .ecard .sub .dot{width:3px;height:3px;border-radius:50%;background:var(--z400)}
+
+  /* ===== external modal ===== */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;
+    background:rgba(24,24,27,.72);backdrop-filter:blur(8px);
+    place-items:center;padding:24px;
+  }
+  .modal.on{display:grid}
+  .modal .box{
+    width:min(960px,94vw);background:var(--z900);border-radius:var(--r-lg);
+    overflow:hidden;box-shadow:0 30px 90px -20px rgba(0,0,0,.7);
+    border:1px solid rgba(255,255,255,.08);
+    animation:mpop .3s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes mpop{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:none}}
+  .modal .mtop{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;color:#fff;
+  }
+  .modal .mtop b{font-size:14px;font-weight:700}
+  .modal .mtop .mfrom{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.5);margin-left:10px}
+  .modal .close{
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.08);color:#fff;cursor:pointer;
+    display:grid;place-items:center;font-size:16px;line-height:1;
+  }
+  .modal .close:hover{background:rgba(255,255,255,.18)}
+  .modal .mframe{position:relative;aspect-ratio:16/9;background:#000}
+  .modal .mframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .modal .note{
+    padding:12px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.5px;
+    color:rgba(255,255,255,.45);background:var(--z900);
+  }
+  @media(max-width:640px){.modal{padding:10px}}
+
+  /* ===== my videos ===== */
+  .mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:960px){.mrow{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.mrow{grid-template-columns:repeat(2,1fr);gap:12px}}
+  .mcard{
+    background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);
+    overflow:hidden;box-shadow:var(--shadow);cursor:pointer;
+    transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s;
+    position:relative;
+  }
+  .mcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
+  .mcard .thumb{position:relative;aspect-ratio:16/9;background:var(--z100);overflow:hidden}
+  .mcard .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+  .mcard:hover .thumb img{transform:scale(1.05)}
+  .mcard .own{
+    position:absolute;left:8px;top:8px;z-index:2;
+    font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#fff;
+    background:var(--z900);padding:3px 8px;border-radius:var(--r-sm);
+  }
+  .mcard .dur{
+    position:absolute;right:8px;bottom:8px;z-index:2;
+    font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:#fff;
+    background:rgba(24,24,27,.62);backdrop-filter:blur(4px);
+    padding:3px 8px;border-radius:var(--r-sm);
+  }
+  .mcard .pl{
+    position:absolute;inset:0;display:grid;place-items:center;z-index:1;
+    opacity:0;transition:opacity .25s;background:rgba(24,24,27,.15);
+  }
+  .mcard:hover .pl{opacity:1}
+  .mcard .body{padding:12px 14px 14px}
+  .mcard h3{font-size:14px;font-weight:700;margin-bottom:6px}
+  .mcard .sub{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--z500)}
+  .mcard .sub .dot{width:3px;height:3px;border-radius:50%;background:var(--z400)}
+  .mcard .hint{
+    margin-top:8px;font-size:11px;color:var(--z400);
+    display:flex;align-items:center;gap:6px;
+  }
+  .mcard .hint svg{flex:none}
+
+  /* ===== modal for my video ===== */
+  .modal .mbody{aspect-ratio:16/9;background:#000;position:relative;display:grid;place-items:center}
+  .modal .mbody .ph{
+    width:64px;height:64px;border-radius:50%;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+    display:grid;place-items:center;margin-bottom:14px;
+  }
+  .modal .mbody .ttl{color:#fff;font-size:16px;font-weight:700;text-align:center}
+  .modal .mbody .st{color:rgba(255,255,255,.5);font-size:12px;font-family:var(--mono);letter-spacing:1px;margin-top:8px;text-align:center}
+
   /* footer */
   footer{
     margin:56px 0 0;border-top:1px solid var(--stroke);padding:28px 0 40px;
@@ -244,8 +363,9 @@
     </div>
     <nav class="nav">
       <a href="#home" class="on hide-sm">首页</a>
-      <a href="#continue" class="hide-sm">继续观看</a>
-      <a href="#new">新剧</a>
+      <a href="#new" class="hide-sm">新剧</a>
+      <a href="#external">外部精选</a>
+      <a href="#mine">自制视频</a>
       <a href="#rank">榜单</a>
     </nav>
   </div>
@@ -308,18 +428,60 @@
     </div>
     <div class="row" id="catRow"></div>
   </section>
+
+  <!-- external picks -->
+  <section class="sec" id="external">
+    <div class="sec-head">
+      <h2><span class="sub">PICKS</span>外部精选</h2>
+      <a class="more" href="https://www.bilibili.com" target="_blank" rel="noopener">来源外链 ›</a>
+    </div>
+    <div class="egrid" id="extGrid"></div>
+  </section>
+
+  <!-- my videos -->
+  <section class="sec" id="mine">
+    <div class="sec-head">
+      <h2><span class="sub">MY&nbsp;LIBRARY</span>自制视频</h2>
+      <a class="more" href="#mine">管理 ›</a>
+    </div>
+    <div class="mrow" id="myRow"></div>
+  </section>
 </main>
+
+<!-- external video modal -->
+<div class="modal" id="extModal">
+  <div class="box">
+    <div class="mtop">
+      <b><span id="extModalTitle"></span><span class="mfrom" id="extModalFrom"></span></b>
+      <button class="close" id="extModalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="mframe"><iframe id="extIframe" src="" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <div class="note">外链播放 · 视频流来自第三方服务器，本站仅做引用展示，不占用本地存储</div>
+  </div>
+</div>
+
+<!-- my video modal -->
+<div class="modal" id="myModal">
+  <div class="box">
+    <div class="mtop">
+      <b><span id="myModalTitle"></span><span class="mfrom">自有内容</span></b>
+      <button class="close" id="myModalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="mbody" id="myModalBody"></div>
+    <div class="note">自有视频托管于外部 CDN / 云存储，本页仅引用链接，不部署视频文件</div>
+  </div>
+</div>
 
 <footer>
   <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
     <div class="l">CYCU 短剧频道 · 以作品结构为本的短剧播放体验</div>
     <nav class="fnav">
       <a href="#home">首页</a>
-      <a href="#new">新剧</a>
-      <a href="#rank">榜单</a>
+      <a href="#external">外部精选</a>
+      <a href="#mine">自制视频</a>
       <a href="#cat">分类</a>
     </nav>
-    <div class="r">v0.2 · 2026</div>
+    <div class="r">v0.3 · 2026</div>
   </div>
 </footer>
 
@@ -441,10 +603,127 @@ document.querySelectorAll('.tab').forEach(tab=>{
   setInterval(()=>go(idx+1), 6000);
 })();
 
+/* ===== external picks (embedded third-party, no local video) ===== */
+const EXTERNAL = [
+  {id:"ext1", title:"《雾都十二点》· 幕后花絮", from:"Bilibili",
+   iframe:"https://player.bilibili.com/player.html?bvid=BV1GJ411x7h7&p=1&autoplay=0",
+   dur:"08:24", views:"1.2M", cat:"suspense"},
+  {id:"ext2", title:"短剧《第七号站台》· 官方预告", from:"Bilibili",
+   iframe:"https://player.bilibili.com/player.html?bvid=BV1uv411q7V7&p=1&autoplay=0",
+   dur:"02:10", views:"860K", cat:"fantasy"},
+  {id:"ext3", title:"《楼下早餐铺》· 导演访谈", from:"Bilibili",
+   iframe:"https://player.bilibili.com/player.html?bvid=BV1xJ411M7h9&p=1&autoplay=0",
+   dur:"15:32", views:"540K", cat:"warm"},
+];
+
+document.getElementById('extGrid').innerHTML = EXTERNAL.map(v =>
+  '<div class="ecard" data-ext="' + v.id + '">' +
+    '<div class="frame">' +
+      '<span class="src">' + v.from + '</span>' +
+      '<span class="dur" style="position:absolute;right:8px;bottom:8px;z-index:2;font-family:var(--mono);font-size:11px;color:#fff;background:rgba(24,24,27,.62);padding:3px 8px;border-radius:8px">' + v.dur + '</span>' +
+      '<div class="pl" style="opacity:1;background:rgba(24,24,27,.10)"><i>' + playSVG + '</i></div>' +
+    '</div>' +
+    '<div class="body">' +
+      '<div class="src-line"><span class="from">来自 ' + v.from + '</span><span class="dur">' + v.views + ' 播放</span></div>' +
+      '<h3>' + v.title + '</h3>' +
+      '<div class="sub"><span>外链嵌入</span><span class="dot"></span><span>不占用本地存储</span></div>' +
+    '</div>' +
+  '</div>'
+).join('');
+
+/* ===== my videos (external CDN hosted, page only references) ===== */
+const MYVIDEOS = [
+  {id:"my1", title:"《山南来信》· 自制短片 01", poster:6, dur:"03:12", views:"1.8K",
+   /* TODO: 替换为自有视频在外部 CDN / 云存储的实际链接 */
+   src:"", note:"视频托管于外部 CDN，本页仅引用链接"},
+  {id:"my2", title:"《代码之外》· 幕后纪录", poster:4, dur:"05:47", views:"920",
+   src:"", note:"视频托管于外部 CDN，本页仅引用链接"},
+  {id:"my3", title:"《笑料工厂》· 片场花絮", poster:5, dur:"02:05", views:"2.3K",
+   src:"", note:"视频托管于外部 CDN，本页仅引用链接"},
+  {id:"my4", title:"《破晓》· 概念预告", poster:1, dur:"01:30", views:"5.1K",
+   src:"", note:"视频托管于外部 CDN，本页仅引用链接"},
+];
+
+document.getElementById('myRow').innerHTML = MYVIDEOS.map(v =>
+  '<div class="mcard" data-my="' + v.id + '">' +
+    '<div class="thumb">' +
+      '<img src="' + POSTER(v.poster) + '" alt="' + v.title + '">' +
+      '<span class="own">自有</span>' +
+      '<span class="dur">' + v.dur + '</span>' +
+      '<div class="pl"><i>' + playSVG + '</i></div>' +
+    '</div>' +
+    '<div class="body">' +
+      '<h3>' + v.title + '</h3>' +
+      '<div class="sub"><span>' + v.views + ' 播放</span><span class="dot"></span><span>自制</span></div>' +
+      '<div class="hint">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>' +
+        v.note +
+      '</div>' +
+    '</div>' +
+  '</div>'
+).join('');
+
+/* ===== external modal: open full external player ===== */
+(function(){
+  const modal = document.getElementById('extModal');
+  const box = modal.querySelector('.box');
+  const ifr = document.getElementById('extIframe');
+  document.querySelectorAll('[data-ext]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const v = EXTERNAL.find(x=>x.id===el.dataset.ext);
+      if(!v) return;
+      document.getElementById('extModalTitle').textContent = v.title;
+      document.getElementById('extModalFrom').textContent = '来源 · ' + v.from;
+      ifr.src = v.iframe;
+      modal.classList.add('on');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function close(){
+    modal.classList.remove('on');
+    ifr.src = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('extModalClose').onclick = close;
+  modal.addEventListener('click', e=>{ if(e.target===modal) close(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('on')) close(); });
+})();
+
+/* ===== my video modal ===== */
+(function(){
+  const modal = document.getElementById('myModal');
+  const body = document.getElementById('myModalBody');
+  document.querySelectorAll('[data-my]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const v = MYVIDEOS.find(x=>x.id===el.dataset.my);
+      if(!v) return;
+      document.getElementById('myModalTitle').textContent = v.title;
+      if(v.src){
+        body.innerHTML = '<iframe style="position:absolute;inset:0;width:100%;height:100%;border:0" src="' + v.src + '" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>';
+      } else {
+        body.innerHTML =
+          '<div class="ph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M8 5v14l11-7z"/></svg></div>' +
+          '<div class="ttl">' + v.title + '</div>' +
+          '<div class="st">视频源未接入 · 请在 MYVIDEOS 中填入外部 CDN 链接</div>';
+      }
+      modal.classList.add('on');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function close(){
+    modal.classList.remove('on');
+    body.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('myModalClose').onclick = close;
+  modal.addEventListener('click', e=>{ if(e.target===modal) close(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('on')) close(); });
+})();
+
 /* click to "play" — show toast placeholder (no real video yet) */
 document.body.addEventListener('click', e=>{
   const el = e.target.closest('[data-id]');
-  if(!el) return;
+  if(!el || e.target.closest('[data-ext]') || e.target.closest('[data-my]')) return;
   const d = DRAMAS.find(x=>x.id==el.dataset.id);
   if(d) alert('正在打开《' + d.title + '》 ' + d.ep + '…\n（演示环境，未接入真实视频源）');
 });
