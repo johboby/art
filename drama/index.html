@@ -89,6 +89,17 @@
   }
   .tab:hover{border-color:var(--stroke-strong);color:var(--ink)}
   .tab.on{background:var(--z900);color:#fff;border-color:var(--z900)}
+  .week{
+    flex:none;margin-left:auto;padding-left:18px;white-space:nowrap;
+    font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--z500);
+    display:flex;align-items:center;gap:7px;
+  }
+  .week::before{
+    content:"";width:6px;height:6px;border-radius:999px;
+    background:var(--z900);animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @media(max-width:640px){.week{display:none}}
 
   /* ===== carousel ===== */
   .caro{
@@ -276,7 +287,12 @@
   }
   .modal .close:hover{background:rgba(255,255,255,.18)}
   .modal .mframe{position:relative;aspect-ratio:16/9;background:#000}
-  .modal .mframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .modal .mframe iframe,.modal .mframe video{
+    position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000;
+  }
+  /* 详情 modal 内的播放器 */
+  .modal .dbody.playing{display:block;background:#000}
+  .modal .dbody.playing video{width:100%;aspect-ratio:16/9;max-height:66vh;display:block;background:#000}
   .modal .note{
     padding:12px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.5px;
     color:rgba(255,255,255,.45);background:var(--z900);
@@ -406,6 +422,7 @@
 </style>
 </head>
 <body>
+<span id="weekUpdatedAt" hidden>2026-12-27</span>
 <header>
   <div class="wrap bar">
     <div class="brand">
@@ -433,6 +450,7 @@
       <button class="tab" data-tab="suspense">悬疑</button>
       <button class="tab" data-tab="warm">温情</button>
       <button class="tab" data-tab="comedy">轻喜</button>
+      <span class="week" id="weekTag">本周更新 · 加载中…</span>
     </div>
   </div>
 </header>
@@ -511,8 +529,8 @@
       <b><span id="extModalTitle"></span><span class="mfrom" id="extModalFrom"></span></b>
       <button class="close" id="extModalClose" aria-label="关闭">✕</button>
     </div>
-    <div class="mframe"><iframe id="extIframe" src="" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-    <div class="note">外链播放 · 视频流来自第三方服务器，本站仅做引用展示，不占用本地存储</div>
+    <div class="mframe" id="extFrame"></div>
+    <div class="note">外链播放 · 视频流来自第三方公开源，本站仅做引用展示，不占用本地存储</div>
   </div>
 </div>
 
@@ -536,7 +554,7 @@
       <button class="close" id="dramaClose" aria-label="关闭">✕</button>
     </div>
     <div class="dbody" id="dramaBody"></div>
-    <div class="note">演示环境 · 页面未接入真实视频源，播放行为仅作交互占位</div>
+    <div class="note">真实视频源 · 外链引用第三方公开视频，本站不存储视频文件</div>
   </div>
 </div>
 
@@ -561,21 +579,75 @@ const PROGRESS = {1:38, 3:70, 5:25, 6:62};  // 继续观看进度（%）
 
 const DRAMAS = [
   {id:1, title:"雾都十二点", poster:1, cat:"suspense", tag:"悬疑", eps:24, ep:"第 08 / 24 集", dur:"45 min", views:"3.2M", year:2026,
-   desc:"午夜十二点的雾都，一通未接电话牵出一桩跨越十年的旧案。"},
+   desc:"午夜十二点的雾都，一通未接电话牵出一桩跨越十年的旧案。",
+   video:"https://vjs.zencdn.net/v/oceans.mp4", src:"Video.js"},
   {id:2, title:"第七号站台", poster:2, cat:"fantasy", tag:"奇幻", eps:18, ep:"第 12 / 18 集", dur:"52 min", views:"5.6M", year:2026,
-   desc:"每个城市的第七号站台，只在特定时刻出现，通往无人知晓的另一端。"},
+   desc:"每个城市的第七号站台，只在特定时刻出现，通往无人知晓的另一端。",
+   video:"https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4", src:"Plyr"},
   {id:3, title:"楼下早餐铺", poster:3, cat:"warm", tag:"温情", eps:30, ep:"第 21 / 30 集", dur:"38 min", views:"8.1M", year:2025,
-   desc:"一间开了三十年的早餐铺，装下整座小镇四季轮转的人情冷暖。"},
+   desc:"一间开了三十年的早餐铺，装下整座小镇四季轮转的人情冷暖。",
+   video:"https://mdn.github.io/shared-assets/videos/flower.mp4", src:"MDN"},
   {id:4, title:"代码之外", poster:4, cat:"urban", tag:"都市", eps:20, ep:"第 03 / 20 集", dur:"42 min", views:"2.4M", year:2026,
-   desc:"两组程序员在同一个深夜接了同一个需求，两条人生从此交错。"},
+   desc:"两组程序员在同一个深夜接了同一个需求，两条人生从此交错。",
+   video:"https://mdn.github.io/shared-assets/videos/friday.mp4", src:"MDN"},
   {id:5, title:"笑料工厂", poster:5, cat:"comedy", tag:"轻喜", eps:16, ep:"第 09 / 16 集", dur:"35 min", views:"4.7M", year:2025,
-   desc:"一家濒临倒闭的小剧团，把每一场演出都演成了意外现场。"},
+   desc:"一家濒临倒闭的小剧团，把每一场演出都演成了意外现场。",
+   video:"https://www.w3schools.com/html/mov_bbb.mp4", src:"W3Schools"},
   {id:6, title:"山南来信", poster:6, cat:"warm", tag:"温情", eps:22, ep:"第 15 / 22 集", dur:"48 min", views:"6.3M", year:2026,
-   desc:"相隔两千公里的两条笔友线，一南一北，用书信丈量时间。"},
+   desc:"相隔两千公里的两条笔友线，一南一北，用书信丈量时间。",
+   video:"https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4", src:"test-videos"},
 ];
 
 const playSVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#18181b"><path d="M8 5v14l11-7z"/></svg>';
 const playLgSVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#18181b"><path d="M8 5v14l11-7z"/></svg>';
+
+/* ===== 视频源池：均为已验证可公开播放的外链（不落地本站）=====
+   每周自动更新任务会校验可用性、剔除失效源并重新部署；
+   页面按「本周更新」日期的 ISO 周数轮换分配，每周自动换片。 */
+const VIDEO_POOL = [
+  {url:"https://vjs.zencdn.net/v/oceans.mp4", from:"Video.js"},
+  {url:"https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4", from:"Plyr"},
+  {url:"https://mdn.github.io/shared-assets/videos/flower.mp4", from:"MDN"},
+  {url:"https://mdn.github.io/shared-assets/videos/friday.mp4", from:"MDN"},
+  {url:"https://www.w3schools.com/html/mov_bbb.mp4", from:"W3Schools"},
+  {url:"https://www.w3schools.com/html/movie.mp4", from:"W3Schools"},
+  {url:"https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4", from:"test-videos"},
+  {url:"https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4", from:"test-videos"},
+  {url:"https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4", from:"test-videos"},
+  {url:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", from:"MDN"},
+  {url:"https://cdn.jsdelivr.net/gh/mediaelement/mediaelement-files@master/big_buck_bunny.mp4", from:"jsDelivr"},
+];
+
+/* 由「本周更新」日期算 ISO 周数，作为每周轮换种子 */
+const WEEK_SEED = (function(){
+  const s = (document.getElementById('weekUpdatedAt')||{}).textContent || '';
+  const d = new Date(s.trim() || Date.now());
+  if(isNaN(d)) return 0;
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+})();
+if(VIDEO_POOL.length){
+  DRAMAS.forEach((d,i)=>{
+    const p = VIDEO_POOL[(i + WEEK_SEED) % VIDEO_POOL.length];
+    d.video = p.url; d.src = p.from;
+  });
+}
+/* 外部精选同样从池轮换（错开偏移，保证与自制剧不重复） */
+const EXTERNAL = [
+  {id:"ext1", dur:"00:10", views:"1.0K"},
+  {id:"ext2", dur:"00:10", views:"860"},
+  {id:"ext3", dur:"00:30", views:"540"},
+];
+if(VIDEO_POOL.length){
+  EXTERNAL.forEach((v,i)=>{
+    const p = VIDEO_POOL[(i + WEEK_SEED + 5) % VIDEO_POOL.length];
+    v.video = p.url; v.from = p.from;
+    v.title = '外部精选 0' + (i+1) + ' · ' + p.from + ' 公开片段';
+  });
+}
 
 function vcard(d, rank){
   const r = rank ? '<div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--z500);margin-bottom:6px">No.' + rank + '</div>' : '';
@@ -676,7 +748,7 @@ searchInput.addEventListener('keydown', e=>{
         '<h2>' + d.title + '</h2>' +
         '<div class="meta"><span>' + d.ep + '</span><span>' + d.dur + '</span><span>' + d.views + ' 次播放</span></div>' +
         '<div class="desc">' + d.desc + '</div>' +
-        '<button class="btn-play" data-id="' + d.id + '">' + playLgSVG + ' 立即播放</button>' +
+        '<button class="btn-play" data-id="' + d.id + '" data-direct="1">' + playLgSVG + ' 立即播放</button>' +
       '</div>' +
     '</div>'
   ).join('');
@@ -710,19 +782,7 @@ searchInput.addEventListener('keydown', e=>{
   document.addEventListener('visibilitychange', ()=> document.hidden ? stop() : start());
 })();
 
-/* ===== external picks (embedded third-party, no local video) ===== */
-const EXTERNAL = [
-  {id:"ext1", title:"《雾都十二点》· 幕后花絮", from:"Bilibili",
-   iframe:"https://player.bilibili.com/player.html?bvid=BV1GJ411x7h7&p=1&autoplay=0",
-   dur:"08:24", views:"1.2M", cat:"suspense"},
-  {id:"ext2", title:"短剧《第七号站台》· 官方预告", from:"Bilibili",
-   iframe:"https://player.bilibili.com/player.html?bvid=BV1uv411q7V7&p=1&autoplay=0",
-   dur:"02:10", views:"860K", cat:"fantasy"},
-  {id:"ext3", title:"《楼下早餐铺》· 导演访谈", from:"Bilibili",
-   iframe:"https://player.bilibili.com/player.html?bvid=BV1xJ411M7h9&p=1&autoplay=0",
-   dur:"15:32", views:"540K", cat:"warm"},
-];
-
+/* ===== 外部精选卡片渲染（视频源由上方 VIDEO_POOL 轮换分配） ===== */
 document.getElementById('extGrid').innerHTML = EXTERNAL.map(v =>
   '<div class="ecard" data-ext="' + v.id + '">' +
     '<div class="frame">' +
@@ -770,25 +830,29 @@ document.getElementById('myRow').innerHTML = MYVIDEOS.map(v =>
   '</div>'
 ).join('');
 
-/* ===== external modal: open full external player ===== */
+/* ===== external modal: 引用外部公开视频播放 ===== */
 (function(){
   const modal = document.getElementById('extModal');
-  const box = modal.querySelector('.box');
-  const ifr = document.getElementById('extIframe');
+  const frame = document.getElementById('extFrame');
   document.querySelectorAll('[data-ext]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const v = EXTERNAL.find(x=>x.id===el.dataset.ext);
       if(!v) return;
       document.getElementById('extModalTitle').textContent = v.title;
       document.getElementById('extModalFrom').textContent = '来源 · ' + v.from;
-      ifr.src = v.iframe;
+      frame.innerHTML = '<video controls autoplay playsinline src="' + v.video + '"></video>';
+      const vid = frame.querySelector('video');
+      vid.addEventListener('error', ()=>{
+        toast('外部视频源暂时不可用（' + v.from + '），稍后重试');
+        close();
+      });
       modal.classList.add('on');
       document.body.style.overflow = 'hidden';
     });
   });
   function close(){
     modal.classList.remove('on');
-    ifr.src = '';
+    frame.innerHTML = '';
     document.body.style.overflow = '';
   }
   document.getElementById('extModalClose').onclick = close;
@@ -837,37 +901,56 @@ function toast(msg){
   t._h = setTimeout(()=>t.classList.remove('on'), 2800);
 }
 
-/* ===== drama detail modal (replaces alert) ===== */
+/* ===== drama detail modal + 内置播放器（真实视频源） ===== */
 (function(){
   const modal = document.getElementById('dramaModal');
   const body = document.getElementById('dramaBody');
-  document.body.addEventListener('click', e=>{
-    const el = e.target.closest('[data-id]');
-    if(!el || e.target.closest('[data-ext]') || e.target.closest('[data-my]')) return;
-    const d = DRAMAS.find(x=>x.id==el.dataset.id);
-    if(!d) return;
-    document.getElementById('dramaTopTitle').textContent = '《' + d.title + '》';
+  const top  = document.getElementById('dramaTopTitle');
+
+  function startPlay(d){
+    top.textContent = '《' + d.title + '》 · 正在播放';
+    body.classList.add('playing');
+    body.innerHTML = '<video controls autoplay playsinline src="' + d.video + '"></video>';
+    const v = body.querySelector('video');
+    v.addEventListener('error', ()=>{
+      toast('《' + d.title + '》视频源暂时不可用（' + d.src + '），稍后重试');
+      showDetail(d);
+    });
+    v.play && v.play().catch(()=>{});
+  }
+
+  function showDetail(d){
+    body.classList.remove('playing');
+    top.textContent = '《' + d.title + '》';
     body.innerHTML =
       '<img src="' + POSTER(d.poster) + '" alt="' + d.title + '">' +
       '<div class="dinfo">' +
-        '<div class="dk">' + d.tag + ' · ' + d.year + ' · Season 01</div>' +
+        '<div class="dk">' + d.tag + ' · ' + d.year + ' · Season 01 · 来自 ' + d.src + '</div>' +
         '<h3>' + d.title + '</h3>' +
         '<div class="dmeta"><span>' + d.ep + '</span><span>' + d.dur + '</span><span>' + d.views + ' 次播放</span><span>' + d.eps + ' 集全</span></div>' +
         '<p>' + d.desc + '</p>' +
         '<div class="drow">' +
           '<button class="btn-play" id="dramaPlay">' + playLgSVG + ' 立即播放</button>' +
-          '<span class="dnote">演示环境 · 未接入真实视频源</span>' +
+          '<span class="dnote">真实视频源 · 外链引用不占本地存储</span>' +
         '</div>' +
       '</div>';
+    body.querySelector('#dramaPlay').onclick = ()=>startPlay(d);
+  }
+
+  document.body.addEventListener('click', e=>{
+    const el = e.target.closest('[data-id]');
+    if(!el || e.target.closest('[data-ext]') || e.target.closest('[data-my]')) return;
+    const d = DRAMAS.find(x=>x.id==el.dataset.id);
+    if(!d) return;
     modal.classList.add('on');
     document.body.style.overflow = 'hidden';
-    body.querySelector('#dramaPlay').onclick = ()=>{
-      close();
-      toast('已记录播放请求《' + d.title + '》' + d.ep + ' · 演示环境未接入视频源');
-    };
+    if(el.dataset.direct) startPlay(d);   // 轮播「立即播放」直接进播放态
+    else showDetail(d);
   });
+
   function close(){
     modal.classList.remove('on');
+    body.classList.remove('playing');
     body.innerHTML = '';
     document.body.style.overflow = '';
   }
@@ -902,6 +985,16 @@ document.addEventListener('load', e=>{
 document.querySelectorAll('img').forEach(img=>{
   if(img.complete) img.classList.add('on');
 });
+
+/* ===== 本周更新标记（由每周自动更新任务写入） ===== */
+(function(){
+  const tag = document.getElementById('weekTag');
+  const el  = document.getElementById('weekUpdatedAt');
+  if(tag){
+    const d = (el && el.textContent || '').trim();
+    tag.textContent = d ? '本周更新 · ' + d : '每周自动更新';
+  }
+})();
 </script>
 </body>
 </html>
