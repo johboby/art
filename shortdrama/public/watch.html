@@ -203,10 +203,7 @@ document.title=(v?v.title:"正在播放")+" · CYCU 视频频道";
     st.innerHTML='<span class="num">本视频来自 B站公开播放页</span>';
     tip.textContent="该视频不在本站收录列表内，但仍可通过外链播放 · 编号 "+bvid;
   }
-  const src=v?"https://www.bilibili.com/video/"+v.bvid:"https://www.bilibili.com/video/"+bvid;
-  act.innerHTML=
-    '<a class="btn p" target="_blank" rel="noopener" href="'+esc(src)+'">查看原始页面</a>'+
-    '<a class="btn g" href="index.html">返回频道首页</a>';
+  act.innerHTML='<a class="btn g" href="index.html">返回频道首页</a>';
 })();
 
 /* 相关推荐 */

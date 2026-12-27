@@ -52,6 +52,19 @@
   .sortbar button.on{background:var(--z100);color:var(--ink);border-color:var(--stroke-strong)}
   .sortbar .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--z500)}
 
+  /* 全部分区导航 */
+  .catnav{margin:0 0 18px;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);
+    padding:14px 16px;box-shadow:var(--shadow)}
+  .catnav .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:10px}
+  .catnav .row:last-child{margin-bottom:0}
+  .catnav .gn{font-family:var(--mono);font-size:10px;color:var(--z400);letter-spacing:1.5px;flex:none;
+    width:78px;text-transform:uppercase}
+  .catnav a{font-family:inherit;font-size:12.5px;color:var(--z600);text-decoration:none;background:transparent;
+    border:1px solid transparent;border-radius:999px;padding:4px 11px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .catnav a:hover{border-color:var(--stroke-strong);color:var(--ink)}
+  .catnav a.on{background:var(--z900);color:#fff}
+  .catnav a.dim{opacity:.45}
+
   .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
   @media(max-width:1180px){.grid{grid-template-columns:repeat(4,1fr)}}
   @media(max-width:840px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
@@ -118,6 +131,8 @@
     <span class="cnt" id="cCnt"></span>
   </div>
 
+  <div class="catnav" id="catnav"></div>
+
   <div class="grid" id="grid"></div>
   <div class="more-row" id="moreRow"><button id="moreBtn">加载更多</button></div>
   <div class="empty" id="empty" hidden><b>该频道暂无内容</b><p><a href="index.html" style="color:#71717a">返回首页 →</a></p></div>
@@ -144,7 +159,24 @@ const fmt={
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cover=p=>(p||"").replace("http://","https://");
 
-/* 解析频道：cat=分区名 或 up=UP主名 */
+/* 分类体系：大类 -> 分区（与首页一致） */
+const GROUPS=[
+  ["舞蹈",["宅舞","颜值·网红舞","明星舞蹈","舞蹈综合","街舞","国风舞蹈","舞蹈教程"]],
+  ["娱乐·搞笑",["搞笑","鬼畜剧场","鬼畜调教","小剧场"]],
+  ["动画·创作",["MMD·3D","同人·手书","音MAD","MAD·AMV","VOCALOID·UTAU","人力VOCALOID","AI影像","国产动画","绘画"]],
+  ["生活·日常",["日常","社会","社会·美食·旅行","三农","出行","喵星人","动物二创","亲子","野生技能协会","手工"]],
+  ["知识·科技",["科学科普","人文历史","社科·法律·心理","财经商业","软件应用","数码","设计·创意","综合","运动综合"]],
+  ["游戏",["单机游戏","手机游戏","网络游戏"]],
+  ["影视·番剧",["影视剪辑","影视杂谈","特摄","纪录片"]],
+  ["音乐",["音乐综合","音乐现场","电台"]],
+  ["美食",["美食制作","美食侦探"]],
+  ["时尚·美妆",["美妆护肤","仿妆cos"]]
+];
+const GROUP_MAP={};
+GROUPS.forEach(([g,cs])=>cs.forEach(c=>GROUP_MAP[c]=g));
+const CAT_GROUP=c=>GROUP_MAP[c]||"未分类";
+
+/* 解析频道：cat=大类或分区名 或 up=UP主名 */
 const params=new URLSearchParams(location.search);
 const cat=params.get("cat")||"";
 const up=params.get("up")||"";
@@ -152,13 +184,41 @@ const up=params.get("up")||"";
 let list=VIDEOS;
 let title="全部视频", kind="ALL", desc="";
 if(up){list=list.filter(v=>v.owner===up);title=up;kind="UP主频道";desc="该 UP主收录的 "+list.length+" 条视频 · 点击卡片站内播放";}
-else if(cat){list=list.filter(v=>v.tname===cat);title=cat;kind="内容分区";desc="「"+cat+"」分区收录的 "+list.length+" 条视频 · 点击卡片站内播放";}
-else{desc="本站全部 "+list.length+" 条真实视频 · 点击卡片站内播放";}
+else if(cat){
+  const isGroup=GROUPS.some(([g])=>g===cat);
+  const cats=isGroup?GROUPS.find(([g])=>g===cat)[1]:[cat];
+  list=list.filter(v=>cats.includes(v.tname));
+  title=cat;kind=isGroup?"内容大类":"内容分区";
+  desc=(isGroup?"「"+cat+"」大类 · 含 ":"「"+cat+"」分区 · ")+list.length+" 条真实视频 · 点击卡片站内播放";
+}else{desc="本站全部 "+list.length+" 条真实视频 · 点击卡片站内播放";}
 
 document.title=title+" · CYCU 视频频道";
 document.getElementById("cKind").textContent=kind;
 document.getElementById("cTitle").textContent=title;
 document.getElementById("cDesc").textContent=desc;
+
+/* 全部分区导航（大类行 + 该大类下分区行） */
+(function(){
+  const nav=document.getElementById("catnav");
+  if(!nav)return;
+  const active=cat;  // 当前 cat（大类或分区）
+  const counts={};
+  VIDEOS.forEach(v=>{counts[v.tname]=(counts[v.tname]||0)+1;});
+  const allCats=Array.from(new Set(VIDEOS.map(v=>v.tname)));
+  const allLink=`<a class="${!active?"on":""}" href="channel.html">全部</a>`;
+  const rows=GROUPS.map(([g,cs])=>{
+    const present=cs.filter(c=>allCats.includes(c));
+    const gOn=active===g;
+    const chips=present.map(c=>{
+      const on=active===c;
+      const dim=counts[c]===0;
+      return `<a class="${on?"on":""}${dim?" dim":""}" href="channel.html?cat=${encodeURIComponent(c)}" title="${c} · ${counts[c]}条">${esc(c)}${counts[c]?` <span style="opacity:.5;font-size:10.5px">${counts[c]}</span>`:""}</a>`;
+    }).join("");
+    return `<div class="row"><span class="gn">${esc(g)}</span>`+
+      `<a class="${gOn?"on":""}" href="channel.html?cat=${encodeURIComponent(g)}">${esc(g)} ▸</a>${chips}</div>`;
+  }).join("");
+  nav.innerHTML=allLink+rows;
+})();
 
 let sort="view",limit=30;
 function render(){
