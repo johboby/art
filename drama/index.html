@@ -333,6 +333,62 @@
   .modal .mbody .ttl{color:#fff;font-size:16px;font-weight:700;text-align:center}
   .modal .mbody .st{color:rgba(255,255,255,.5);font-size:12px;font-family:var(--mono);letter-spacing:1px;margin-top:8px;text-align:center}
 
+  /* ===== search empty state ===== */
+  .search-empty{
+    grid-column:1/-1;padding:48px 0;text-align:center;color:var(--z500);font-size:14px;
+    background:var(--glass);border:1px dashed var(--stroke-strong);border-radius:var(--r-md);
+  }
+  .search-empty b{color:var(--ink);font-weight:700}
+
+  /* continue card progress */
+  .bcard .prog{
+    position:absolute;left:14px;right:14px;bottom:0;height:3px;
+    background:rgba(255,255,255,.25);overflow:hidden;
+  }
+  .bcard .prog i{display:block;height:100%;background:#fff}
+
+  /* image fade-in */
+  .vcard .thumb img,.bcard img,.mcard .thumb img,.slide img{
+    opacity:0;transition:opacity .4s ease,transform .5s;
+  }
+  .vcard .thumb img.on,.bcard img.on,.mcard .thumb img.on,.slide img.on{opacity:1}
+
+  /* ===== drama detail modal ===== */
+  .modal .dbody{display:flex;background:#0f0f10;min-height:200px}
+  .modal .dbody>img{width:44%;object-fit:cover;display:block}
+  .modal .dinfo{flex:1;padding:26px 28px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+  .modal .dinfo .dk{
+    font-family:var(--mono);font-size:11px;letter-spacing:1.5px;
+    color:rgba(255,255,255,.55);margin-bottom:8px;text-transform:uppercase;
+  }
+  .modal .dinfo h3{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:10px}
+  .modal .dinfo .dmeta{
+    display:flex;flex-wrap:wrap;gap:8px 16px;font-family:var(--mono);font-size:12px;
+    color:rgba(255,255,255,.6);margin-bottom:14px;
+  }
+  .modal .dinfo p{font-size:14px;color:rgba(255,255,255,.72);margin-bottom:20px;max-width:460px}
+  .modal .dinfo .drow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .modal .dinfo .dnote{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4)}
+  @media(max-width:640px){
+    .modal .dbody{flex-direction:column}
+    .modal .dbody>img{width:100%;aspect-ratio:16/9}
+    .modal .dinfo{padding:20px}
+    .modal .dinfo h3{font-size:20px}
+  }
+
+  /* ===== toast ===== */
+  #toast{
+    position:fixed;left:50%;bottom:36px;z-index:200;
+    transform:translate(-50%,24px);opacity:0;pointer-events:none;
+    background:var(--z900);color:#fff;font-size:13px;
+    padding:12px 20px;border-radius:999px;
+    box-shadow:0 18px 40px -14px rgba(24,24,27,.5);
+    border:1px solid rgba(255,255,255,.1);
+    transition:opacity .3s,transform .3s cubic-bezier(.2,.7,.2,1);
+    max-width:88vw;text-align:center;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
   /* footer */
   footer{
     margin:56px 0 0;border-top:1px solid var(--stroke);padding:28px 0 40px;
@@ -472,6 +528,18 @@
   </div>
 </div>
 
+<!-- drama detail modal -->
+<div class="modal" id="dramaModal">
+  <div class="box">
+    <div class="mtop">
+      <b id="dramaTopTitle"></b>
+      <button class="close" id="dramaClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="dbody" id="dramaBody"></div>
+    <div class="note">演示环境 · 页面未接入真实视频源，播放行为仅作交互占位</div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
     <div class="l">CYCU 短剧频道 · 以作品结构为本的短剧播放体验</div>
@@ -487,6 +555,9 @@
 
 <script>
 const POSTER = n => "assets/poster-" + n + ".svg";
+const searchInput = document.querySelector('.search input');
+let curTab = 'all';   // 当前分类 tab
+const PROGRESS = {1:38, 3:70, 5:25, 6:62};  // 继续观看进度（%）
 
 const DRAMAS = [
   {id:1, title:"雾都十二点", poster:1, cat:"suspense", tag:"悬疑", eps:24, ep:"第 08 / 24 集", dur:"45 min", views:"3.2M", year:2026,
@@ -509,7 +580,7 @@ const playLgSVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#18181b
 function vcard(d, rank){
   const r = rank ? '<div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--z500);margin-bottom:6px">No.' + rank + '</div>' : '';
   return '<div class="vcard" data-cat="' + d.cat + '" data-id="' + d.id + '">' +
-    '<div class="thumb"><img src="' + POSTER(d.poster) + '" alt="' + d.title + '">' +
+    '<div class="thumb"><img src="' + POSTER(d.poster) + '" alt="' + d.title + '" loading="lazy">' +
       '<span class="dur">' + d.dur + '</span>' +
       '<div class="pl"><i>' + playSVG + '</i></div>' +
     '</div>' +
@@ -521,10 +592,12 @@ function vcard(d, rank){
 }
 
 function bcard(d){
+  const p = PROGRESS[d.id] ? '<div class="prog"><i style="width:' + PROGRESS[d.id] + '%"></i></div>' : '';
   return '<div class="bcard" data-cat="' + d.cat + '" data-id="' + d.id + '">' +
-    '<img src="' + POSTER(d.poster) + '" alt="' + d.title + '">' +
+    '<img src="' + POSTER(d.poster) + '" alt="' + d.title + '" loading="lazy">' +
     '<div class="veil"></div>' +
     '<div class="tx"><b>' + d.title + '</b><span>' + d.tag + ' · ' + d.eps + ' 集 · ' + d.views + '</span></div>' +
+    p +
   '</div>';
 }
 
@@ -560,6 +633,8 @@ document.querySelectorAll('.tab').forEach(tab=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
     tab.classList.add('on');
     const c = tab.dataset.tab;
+    curTab = c;
+    if(searchInput.value) searchInput.value = '';   // 切分类时清空搜索
     renderCat(c);
     const filt = c==='all' ? DRAMAS : DRAMAS.filter(d=>d.cat===c);
     document.getElementById('newRow').innerHTML = filt.map(d=>vcard(d)).join('') || '';
@@ -569,6 +644,22 @@ document.querySelectorAll('.tab').forEach(tab=>{
       else el.style.display='';
     });
   });
+});
+
+/* ===== search: live filter across titles / tags / descriptions ===== */
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  const t = document.getElementById('catTitle');
+  if(!q){ renderCat(curTab); return; }
+  const hits = DRAMAS.filter(d =>
+    (d.title + d.tag + d.desc).toLowerCase().includes(q));
+  t.innerHTML = '<span class="sub">SEARCH</span>搜索「' + searchInput.value.trim() + '」';
+  document.getElementById('catRow').innerHTML = hits.length
+    ? hits.map(d=>vcard(d)).join('')
+    : '<div class="search-empty">没有找到与 <b>' + searchInput.value.trim() + '</b> 相关的短剧，换个关键词试试</div>';
+});
+searchInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter') document.getElementById('cat').scrollIntoView({behavior:'smooth'});
 });
 
 /* carousel */
@@ -600,7 +691,23 @@ document.querySelectorAll('.tab').forEach(tab=>{
   document.getElementById('caroNext').onclick = ()=>go(idx+1);
   document.getElementById('caroPrev').onclick = ()=>go(idx-1);
   dots.querySelectorAll('i').forEach(d=>d.onclick=()=>go(+d.dataset.i));
-  setInterval(()=>go(idx+1), 6000);
+
+  /* 悬停暂停 + 触摸滑动 */
+  const caro = document.getElementById('caro');
+  let timer = null;
+  const start = ()=>{ if(!timer) timer = setInterval(()=>go(idx+1), 6000); };
+  const stop  = ()=>{ clearInterval(timer); timer = null; };
+  start();
+  caro.addEventListener('mouseenter', stop);
+  caro.addEventListener('mouseleave', start);
+  let sx = 0;
+  caro.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; stop(); }, {passive:true});
+  caro.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - sx;
+    if(Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+    start();
+  });
+  document.addEventListener('visibilitychange', ()=> document.hidden ? stop() : start());
 })();
 
 /* ===== external picks (embedded third-party, no local video) ===== */
@@ -647,7 +754,7 @@ const MYVIDEOS = [
 document.getElementById('myRow').innerHTML = MYVIDEOS.map(v =>
   '<div class="mcard" data-my="' + v.id + '">' +
     '<div class="thumb">' +
-      '<img src="' + POSTER(v.poster) + '" alt="' + v.title + '">' +
+      '<img src="' + POSTER(v.poster) + '" alt="' + v.title + '" loading="lazy">' +
       '<span class="own">自有</span>' +
       '<span class="dur">' + v.dur + '</span>' +
       '<div class="pl"><i>' + playSVG + '</i></div>' +
@@ -720,12 +827,80 @@ document.getElementById('myRow').innerHTML = MYVIDEOS.map(v =>
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('on')) close(); });
 })();
 
-/* click to "play" — show toast placeholder (no real video yet) */
-document.body.addEventListener('click', e=>{
-  const el = e.target.closest('[data-id]');
-  if(!el || e.target.closest('[data-ext]') || e.target.closest('[data-my]')) return;
-  const d = DRAMAS.find(x=>x.id==el.dataset.id);
-  if(d) alert('正在打开《' + d.title + '》 ' + d.ep + '…\n（演示环境，未接入真实视频源）');
+/* ===== toast ===== */
+function toast(msg){
+  let t = document.getElementById('toast');
+  if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove('on'), 2800);
+}
+
+/* ===== drama detail modal (replaces alert) ===== */
+(function(){
+  const modal = document.getElementById('dramaModal');
+  const body = document.getElementById('dramaBody');
+  document.body.addEventListener('click', e=>{
+    const el = e.target.closest('[data-id]');
+    if(!el || e.target.closest('[data-ext]') || e.target.closest('[data-my]')) return;
+    const d = DRAMAS.find(x=>x.id==el.dataset.id);
+    if(!d) return;
+    document.getElementById('dramaTopTitle').textContent = '《' + d.title + '》';
+    body.innerHTML =
+      '<img src="' + POSTER(d.poster) + '" alt="' + d.title + '">' +
+      '<div class="dinfo">' +
+        '<div class="dk">' + d.tag + ' · ' + d.year + ' · Season 01</div>' +
+        '<h3>' + d.title + '</h3>' +
+        '<div class="dmeta"><span>' + d.ep + '</span><span>' + d.dur + '</span><span>' + d.views + ' 次播放</span><span>' + d.eps + ' 集全</span></div>' +
+        '<p>' + d.desc + '</p>' +
+        '<div class="drow">' +
+          '<button class="btn-play" id="dramaPlay">' + playLgSVG + ' 立即播放</button>' +
+          '<span class="dnote">演示环境 · 未接入真实视频源</span>' +
+        '</div>' +
+      '</div>';
+    modal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    body.querySelector('#dramaPlay').onclick = ()=>{
+      close();
+      toast('已记录播放请求《' + d.title + '》' + d.ep + ' · 演示环境未接入视频源');
+    };
+  });
+  function close(){
+    modal.classList.remove('on');
+    body.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('dramaClose').onclick = close;
+  modal.addEventListener('click', e=>{ if(e.target===modal) close(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('on')) close(); });
+})();
+
+/* ===== nav scroll spy ===== */
+(function(){
+  const links = [...document.querySelectorAll('.nav a')];
+  const map = {};
+  links.forEach(a=>{
+    const id = (a.getAttribute('href')||'').slice(1);
+    if(id && id!=='home' && document.getElementById(id)) map[id] = a;
+  });
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        links.forEach(a=>a.classList.remove('on'));
+        map[en.target.id] && map[en.target.id].classList.add('on');
+      }
+    });
+  }, {rootMargin:'-40% 0px -55% 0px'});
+  Object.keys(map).forEach(id=>io.observe(document.getElementById(id)));
+})();
+
+/* ===== image fade-in (capture phase, covers dynamically rendered imgs) ===== */
+document.addEventListener('load', e=>{
+  if(e.target.tagName === 'IMG') e.target.classList.add('on');
+}, true);
+document.querySelectorAll('img').forEach(img=>{
+  if(img.complete) img.classList.add('on');
 });
 </script>
 </body>
