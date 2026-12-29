@@ -32,7 +32,8 @@ COOKIE = ("buvid3=0A2F8A2A-7E2D-4C4E-8B0A-1E2F3A4B5C6Dinfoc; "
 HDR = {"User-Agent": UA, "Referer": "https://www.bilibili.com",
        "Origin": "https://www.bilibili.com", "Cookie": COOKIE}
 
-KEEP = 520
+KEEP = 600
+MIN_DURATION = 60  # 剔除 <60s 的"几秒介绍"短视频，只保留真实内容
 POPULAR_PAGES = 6
 RETRY = 3
 SPECIAL_TNAMES = {"动漫番剧", "知识公开课"}  # 始终保留，不被截断
@@ -45,10 +46,22 @@ REGIONS = {
     167: "纪录片", 13: "番剧", 176: "电影",
 }
 
-# wbi 搜索关键词（公开课 / 大学课程 / 知识向 UP主）
+# 搜索关键词（公开课 / 大学课程 / 知识向 UP主 / 各学科 / 技能教程）
 SEARCH_KEYWORDS = [
     "公开课", "大学公开课", "李永乐", "罗翔说刑法", "考研数学", "高等数学",
     "纪录片", "历史", "科普", "编程教程", "英语学习", "心理学",
+    # —— 学科扩充 ——
+    "微积分", "线性代数", "概率论", "数据结构", "操作系统", "机器学习",
+    "深度学习", "经济学原理", "金融学", "会计学", "法考", "教师资格证",
+    "英语四级", "英语六级", "雅思", "托福", "日语学习", "韩语学习",
+    # —— 技能 / 艺术 / 生活 ——
+    "素描教程", "钢琴教程", "健身教程", "营养学", "哲学", "文学",
+    "临床医学", "护理学", "中医学", "针灸", "考古", "故宫",
+    "书法", "围棋", "前端开发", "Python教程", "Java教程", "PR剪辑",
+    "AE特效", "影视后期", "摄影教程", "无人机", "美食教程", "烘焙",
+    # —— 基础教育 / 考试 ——
+    "早教", "小学奥数", "初中数学", "高中物理", "考研政治", "英语口语",
+    "俄语", "法语",
 ]
 
 
@@ -159,6 +172,27 @@ def wbi_url(path, params):
     return "https://api.bilibili.com" + path + "?" + urllib.parse.urlencode(p)
 
 
+def to_sec(dur):
+    """把 duration 统一转成秒：数字秒 / "MM:SS" / "H:MM:SS" / 数字字符串 / 毫秒。"""
+    if dur is None:
+        return 0
+    if isinstance(dur, str) and ":" in dur:
+        parts = [int(x) for x in dur.split(":")]
+        sec = 0
+        for p in parts:
+            sec = sec * 60 + p
+        return sec
+    if isinstance(dur, (int, float)):
+        d = int(dur)
+        if d > 1000000:  # 毫秒
+            return d // 1000
+        return d
+    try:
+        return int(dur)
+    except Exception:
+        return 0
+
+
 def norm(it, source, tname_fallback=""):
     bvid = it.get("bvid")
     title = (it.get("title") or "").strip()
@@ -171,17 +205,7 @@ def norm(it, source, tname_fallback=""):
     if isinstance(owner, str):
         owner = {"name": owner}
     tname = (it.get("tname") or tname_fallback or "综合").strip()
-    # duration 可能是数字秒，也可能是 "MM:SS" / "H:MM:SS" 字符串（搜索结果）
-    dur = it.get("duration", 0)
-    if isinstance(dur, str) and ":" in dur:
-        parts = [int(x) for x in dur.split(":")]
-        sec = 0
-        for p in parts:
-            sec = sec * 60 + p
-        dur = sec
-    if isinstance(dur, (int, float)) and dur > 1000000:
-        # 番剧 season 详情 duration 为毫秒（如一集 1421000ms ≈ 23.7min）
-        dur = int(dur // 1000)
+    dur = to_sec(it.get("duration", 0))
     return {
         "bvid": bvid,
         "title": re.sub(r"\s+", " ", re.sub(r"&lt;|&gt;|&amp;|&quot;|&#39;", " ", title)).strip(),
@@ -216,7 +240,13 @@ def fetch_bangumi(pool, seen):
     """
     kws = ["间谍过家家", "葬送的芙莉莲", "鬼灭之刃", "孤独摇滚", "咒术回战",
            "我的青春恋爱物语", "紫罗兰永恒花园", "进击的巨人", "四月是你的谎言",
-           "轻音少女", "辉夜大小姐", "命运石之门"]
+           "轻音少女", "辉夜大小姐", "命运石之门",
+           # —— 经典 / 热门扩充 ——
+           "排球少年", "我推的孩子", "蓝锁", "电锯人", "无职转生",
+           "关于我转生变成史莱姆", "从零开始的异世界生活", "刀剑神域", "一拳超人",
+           "齐木楠雄", "黑子的篮球", "灌篮高手", "龙珠", "火影忍者", "海贼王",
+           "死神", "银魂", "名侦探柯南", "蜡笔小新", "哆啦A梦", "精灵宝可梦",
+           "奥特曼", "机动战士高达", "新世纪福音战士"]
     n = 0
     for i, kw in enumerate(kws):
         # 通道A：media_bangumi 拿封面 & 校验 season 存在
@@ -236,13 +266,7 @@ def fetch_bangumi(pool, seen):
         for r in vres:
             if picked >= 6:
                 break
-            dur = r.get("duration", 0)
-            if isinstance(dur, str) and ":" in dur:
-                parts = [int(x) for x in dur.split(":")]
-                sec = 0
-                for p in parts:
-                    sec = sec * 60 + p
-                dur = sec
+            dur = to_sec(r.get("duration", 0))
             title = re.sub(r"<[^>]+>", "", r.get("title", "")).strip()
             # 正片判定：时长≥4分钟 且 (标题含剧名 或 含"第X话/集/话")
             has_ep = bool(re.search(r"第\s*\d+\s*[话集]", title))
@@ -284,13 +308,19 @@ def fetch_searches(pool, seen):
                       require_result=True, use_curl=True)
         res = (d or {}).get("data", {}).get("result") or []
         items = []
+        # 课程/教学类关键词归类到「知识公开课」，其余按搜索结果的真实分区
+        is_course = any(k in kw for k in ["公开课", "考研", "数学", "课程", "教程", "学习",
+                                          "微积分", "线性代数", "概率论", "数据结构", "操作系统",
+                                          "机器学习", "深度学习", "法考", "教师资格",
+                                          "雅思", "托福", "奥数", "早教", "学", "导论",
+                                          "原理", "会计", "金融", "经济学", "护理", "中医"])
         for r in res:
             items.append({
                 "bvid": r.get("bvid"),
                 "title": r.get("title", ""),
                 "pic": r.get("pic"),
                 "owner": {"name": r.get("author", "")},
-                "tname": "知识公开课" if any(k in kw for k in ["公开课", "考研", "数学", "课程"]) else r.get("tname", "知识"),
+                "tname": "知识公开课" if is_course else r.get("tname", "知识"),
                 "stat": {"view": r.get("play", 0), "like": r.get("like", 0), "danmaku": r.get("danmaku", 0)},
                 "duration": r.get("duration", 0),
                 "pubdate": r.get("pubdate", 0),
@@ -341,14 +371,19 @@ def main():
     # 5) 番剧/动漫
     fetch_bangumi(pool, seen)
 
-    pool = [x for x in pool if x["duration"]]
+    pool = [x for x in pool if x["duration"] >= MIN_DURATION]
     if not pool:
         print("[error] 未抓到任何视频")
         raise SystemExit(1)
-    # 保证"动漫番剧 / 知识公开课"始终保留（置于列表前部，不会被截断）
-    specials = [x for x in pool if x["tname"] in SPECIAL_TNAMES]
+    # 重点栏目按配额保留（动漫番剧 / 知识公开课），其余补足，避免单一分类刷屏
+    bangumi = [x for x in pool if x["tname"] == "动漫番剧"]
+    course = [x for x in pool if x["tname"] == "知识公开课"]
     rest = [x for x in pool if x["tname"] not in SPECIAL_TNAMES]
-    pool = (specials + rest)[:KEEP]
+    BANGUMI_QUOTA = min(len(bangumi), 180)
+    COURSE_QUOTA = min(len(course), 250)
+    bangumi = bangumi[:BANGUMI_QUOTA]
+    course = course[:COURSE_QUOTA]
+    pool = (bangumi + course + rest)[:KEEP]
     # 每分区限额：避免单一分类刷屏（热门/日常/搞笑过多）
     seen_cat = {}
     limited = []
