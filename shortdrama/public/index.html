@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="CYCU 视频频道 · 实时收录 B站等站优质高清视频与番剧公开课，站内播放">
+<meta name="keywords" content="CYCU,视频,短片,B站,高清,排行,番剧,公开课,频道">
+<title>CYCU 视频频道 · 精选高清</title>
+<style>
+  :root{
+    --z50:#fafafa; --z100:#f4f4f5; --z200:#e4e4e7; --z300:#d4d4d8;
+    --z400:#a1a1aa; --z500:#71717a; --z600:#52525b; --z700:#3f3f46;
+    --z800:#27272a; --z900:#18181b;
+    --ink:#18181b; --muted:#71717a;
+    --bg:#f4f4f5;
+    --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.82);
+    --stroke:rgba(0,0,0,.08); --stroke-strong:rgba(0,0,0,.14);
+    --shadow:0 1px 2px rgba(24,24,27,.04),0 12px 30px -18px rgba(24,24,27,.22);
+    --shadow-lift:0 2px 4px rgba(24,24,27,.06),0 18px 40px -16px rgba(24,24,27,.30);
+    --r-sm:8px; --r-md:14px; --r-lg:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono","JetBrains Mono","Fira Code",Consolas,ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+  /* ===== 顶栏 ===== */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:saturate(150%) blur(14px);
+    -webkit-backdrop-filter:saturate(150%) blur(14px);
+    background:var(--glass-strong);border-bottom:1px solid var(--stroke)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+  .mark{width:34px;height:34px;border-radius:var(--r-sm);
+    background:linear-gradient(135deg,var(--z800),var(--z600));display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;font-family:var(--mono);box-shadow:var(--shadow)}
+  .brand b{font-size:15px;font-weight:700;letter-spacing:.3px}
+  .brand span{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:1px}
+  .search{flex:1;max-width:340px;display:flex;align-items:center;gap:8px;background:var(--glass);
+    border:1px solid var(--stroke);border-radius:999px;padding:8px 14px}
+  .search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
+  .search input::placeholder{color:var(--z400)}
+  .nav{display:flex;align-items:center;gap:6px}
+  .nav a{font-size:13px;color:var(--z600);text-decoration:none;font-weight:500;padding:8px 12px;
+    border-radius:var(--r-sm);transition:.2s;white-space:nowrap}
+  .nav a:hover{background:var(--z100);color:var(--ink)}
+  .nav a.on{background:var(--z900);color:#fff}
+  .updatenote{display:inline-flex;align-items:center;gap:8px;flex:none;font-family:var(--mono);
+    font-size:11px;letter-spacing:1px;color:var(--z500);background:var(--glass);
+    border:1px solid var(--stroke);border-radius:999px;padding:7px 13px}
+  .updatenote i{width:7px;height:7px;border-radius:50%;background:#22c55e;display:block;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{opacity:.55;box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+  @media(max-width:900px){.brand span{display:none}}
+  @media(max-width:840px){.search{max-width:200px}}
+  @media(max-width:640px){.search{display:none}}
+  @media(max-width:560px){.nav .hide-sm{display:none}}
+
+  /* ===== 轮播 ===== */
+  .caro{position:relative;margin:22px 0 10px;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-lift)}
+  .caro .slides{display:flex;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .slide{position:relative;flex:none;width:100%;aspect-ratio:21/9;background:var(--z800)}
+  .slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .slide .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,24,27,.82) 0%,rgba(24,24,27,.4) 48%,rgba(24,24,27,.08) 74%)}
+  .slide .info{position:absolute;left:44px;bottom:36px;right:44px;color:#fff}
+  .slide .k{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
+    letter-spacing:1.5px;color:rgba(255,255,255,.75);margin-bottom:10px;text-transform:uppercase}
+  .slide .k i{width:6px;height:6px;border-radius:999px;background:#fff;display:block}
+  .slide h2{font-size:clamp(20px,2.6vw,32px);font-weight:800;letter-spacing:-.3px;line-height:1.22;
+    margin-bottom:10px;max-width:760px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .slide .meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:rgba(255,255,255,.82);margin-bottom:16px;align-items:center}
+  .slide .meta b{color:#fff;font-weight:600}
+  .btn-play{display:inline-flex;align-items:center;gap:10px;cursor:pointer;background:rgba(255,255,255,.95);
+    color:var(--ink);border:0;font:inherit;font-size:14px;font-weight:700;padding:12px 22px;border-radius:999px;
+    box-shadow:var(--shadow-lift);text-decoration:none}
+  .btn-play svg{margin-left:2px}
+  .caro-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--stroke);background:var(--glass-strong);backdrop-filter:blur(8px);display:grid;
+    place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+  .caro-nav:hover{border-color:var(--stroke-strong)}
+  .caro-nav.prev{left:18px}.caro-nav.next{right:18px}
+  .caro-dots{position:absolute;right:44px;bottom:22px;display:flex;gap:6px;z-index:5}
+  .caro-dots i{width:18px;height:4px;border-radius:999px;background:rgba(255,255,255,.35);cursor:pointer;transition:.25s}
+  .caro-dots i.on{background:#fff;width:26px}
+  @media(max-width:640px){
+    .slide{aspect-ratio:16/9}
+    .slide .info{left:20px;right:20px;bottom:22px}
+    .caro-nav{width:36px;height:36px}.caro-dots{right:20px;bottom:14px}
+  }
+
+  /* ===== 统计条 ===== */
+  .statbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 4px}
+  .statcard{flex:1;min-width:140px;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:var(--r-md);padding:14px 18px;box-shadow:var(--shadow)}
+  .statcard b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;font-family:var(--mono)}
+  .statcard span{font-size:12px;color:var(--muted)}
+
+  /* ===== 频道导航 ===== */
+  .channels{display:flex;gap:10px;padding:16px 0 4px;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+  .channels::-webkit-scrollbar{display:none}
+  .channel{flex:none;width:120px;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:var(--r-md);padding:12px 14px;text-decoration:none;color:inherit;
+    transition:.2s;box-shadow:var(--shadow)}
+  .channel:hover{border-color:var(--stroke-strong);transform:translateY(-2px)}
+  .channel b{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
+  .channel span{font-family:var(--mono);font-size:10.5px;color:var(--z500)}
+  .channel.all{background:var(--z900);color:#fff;border-color:var(--z900)}
+  .channel.all span{color:rgba(255,255,255,.7)}
+
+  /* ===== 分区 ===== */
+  .sec{margin:38px 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .sec-head .sub{font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:1.5px;margin-right:10px}
+  .sec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
+
+  /* ===== 分类标签（大类分组 + 全部分区） ===== */
+  .tabs{display:flex;gap:9px;padding:16px 0 4px;overflow-x:auto;scrollbar-width:none;align-items:center}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{font-family:inherit;font-size:13px;font-weight:500;color:var(--z600);background:var(--glass);
+    border:1px solid var(--stroke);border-radius:999px;padding:7px 15px;cursor:pointer;transition:.2s;
+    white-space:nowrap;flex:none}
+  .tab:hover{border-color:var(--stroke-strong);color:var(--ink)}
+  .tab.on{background:var(--z900);color:#fff;border-color:var(--z900)}
+  .tab.grp{font-family:var(--mono);font-size:11.5px;letter-spacing:.5px}
+  .sort{margin-left:auto;flex:none;display:flex;gap:6px}
+  .sort button{font-family:var(--mono);font-size:11px;color:var(--z500);background:transparent;
+    border:1px solid var(--stroke);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+  .sort button.on{background:var(--z100);color:var(--ink);border-color:var(--stroke-strong)}
+  .catsel{position:relative;flex:none}
+  .catsel .cur{font-family:var(--mono);font-size:11.5px;color:var(--z600);background:var(--glass);
+    border:1px solid var(--stroke);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px}
+  .catsel .cur:hover{border-color:var(--stroke-strong);color:var(--ink)}
+  .catsel.open .cur{border-color:var(--stroke-strong);color:var(--ink)}
+  .catsel .panel{position:absolute;top:calc(100% + 8px);left:0;z-index:40;min-width:520px;max-width:76vw;
+    background:var(--glass-strong);backdrop-filter:blur(14px);border:1px solid var(--stroke-strong);
+    border-radius:var(--r-md);box-shadow:var(--shadow-lift);padding:14px;display:none}
+  .catsel.open .panel{display:block}
+  .catsel .panel .grp{font-family:var(--mono);font-size:10px;color:var(--z400);letter-spacing:1.5px;
+    margin:8px 4px 6px;text-transform:uppercase}
+  .catsel .panel .grp:first-child{margin-top:0}
+  .catsel .panel .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .catsel .panel button{font-family:inherit;font-size:12px;color:var(--z600);background:var(--z100);
+    border:1px solid var(--stroke);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .catsel .panel button:hover{border-color:var(--stroke-strong);color:var(--ink)}
+  .catsel .panel button.on{background:var(--z900);color:#fff;border-color:var(--z900)}
+  @media(max-width:640px){.catsel .panel{min-width:0;width:86vw;max-height:60vh;overflow:auto}}
+
+  /* ===== 卡片网格 ===== */
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+  @media(max-width:1180px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:840px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+  @media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+  .vc{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);overflow:hidden;
+    box-shadow:var(--shadow);cursor:pointer;display:block;text-decoration:none;color:inherit;
+    transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s}
+  .vc:hover{transform:translateY(-5px);box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
+  .vc .th{position:relative;aspect-ratio:16/9;background:var(--z200);overflow:hidden}
+  .vc .th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+  .vc:hover .th img{transform:scale(1.06)}
+  .vc .dur{position:absolute;right:8px;bottom:8px;z-index:2;font-family:var(--mono);font-size:11px;
+    letter-spacing:.4px;color:#fff;background:rgba(24,24,27,.66);backdrop-filter:blur(4px);padding:2px 7px;border-radius:6px}
+  .vc .tag{position:absolute;left:8px;top:8px;z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.4px;
+    color:#fff;background:rgba(24,24,27,.58);backdrop-filter:blur(4px);padding:2px 8px;border-radius:999px}
+  .vc .bd{padding:10px 12px 12px}
+  .vc h3{font-size:13px;font-weight:700;line-height:1.42;margin-bottom:6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.84em}
+  .vc .mt{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;color:var(--z500);
+    white-space:nowrap;overflow:hidden}
+  .vc .mt b{color:var(--z600);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+  .vc .mt .dot{width:3px;height:3px;border-radius:50%;background:var(--z400);flex:none}
+  .loadmore{display:flex;justify-content:center;margin:26px 0 0}
+  .loadmore button{font-family:inherit;font-size:13px;font-weight:600;color:var(--z600);
+    background:var(--glass);border:1px solid var(--stroke);border-radius:999px;padding:11px 26px;
+    cursor:pointer;transition:.2s}
+  .loadmore button:hover{color:var(--ink);border-color:var(--stroke-strong)}
+
+  /* ===== 排行 / UP主榜 ===== */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){.duo{grid-template-columns:1fr}}
+  .panel{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-lg);
+    padding:18px 18px 14px;box-shadow:var(--shadow)}
+  .panel h3{font-size:16px;font-weight:800;margin-bottom:12px;letter-spacing:-.2px}
+  .panel h3 span{font-family:var(--mono);font-size:10px;color:var(--z400);letter-spacing:1.5px;margin-right:8px}
+  .rank{display:flex;flex-direction:column;gap:2px}
+  .hc{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:var(--r-sm);
+    text-decoration:none;color:inherit;transition:.15s}
+  .hc:hover{background:var(--z100)}
+  .hc .no{flex:none;width:22px;text-align:center;font-family:var(--mono);font-size:13px;font-weight:800;
+    color:var(--z400)}
+  .hc:nth-child(1) .no{color:var(--z800)}
+  .hc:nth-child(2) .no{color:var(--z500)}
+  .hc:nth-child(3) .no{color:var(--z400)}
+  .hc .tt{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hc .vl{flex:none;font-family:var(--mono);font-size:10.5px;color:var(--z500)}
+
+  footer{margin:56px 0 0;border-top:1px solid var(--stroke);padding:26px 0 40px}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted,#71717a)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <div class="mark">CY</div>
+      <div><b>CYCU 视频频道</b><br><span>精选高清 · 番剧 · 公开课</span></div>
+    </a>
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="q" type="text" placeholder="搜索视频 / UP主 / 分区…">
+    </div>
+    <div class="nav">
+      <a href="#picks" class="on">精选</a>
+      <a href="#rank">排行</a>
+      <a href="#new">最新</a>
+      <a href="#up">UP主</a>
+      <a href="#my" class="hide-sm">自制</a>
+    </div>
+    <span class="updatenote"><i></i><span id="updNote">本周更新</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 轮播 -->
+  <div class="caro" id="caro">
+    <div class="slides" id="slides"></div>
+    <button class="caro-nav prev" id="caroPrev" aria-label="上一个"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="caro-nav next" id="caroNext" aria-label="下一个"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="caro-dots" id="caroDots"></div>
+  </div>
+
+  <!-- 统计 -->
+  <div class="statbar">
+    <div class="statcard"><b id="stCount">0</b><span>收录视频</span></div>
+    <div class="statcard"><b id="stCats">0</b><span>内容分区</span></div>
+    <div class="statcard"><b id="stUp">0</b><span>UP主 / 番剧</span></div>
+    <div class="statcard"><b id="stView">0</b><span>累计播放</span></div>
+  </div>
+
+  <!-- 频道导航（大类） -->
+  <div class="channels" id="channels"></div>
+
+  <!-- 分类（大类分组 + 分区筛选）+ 排序 -->
+  <div class="tabs" id="tabs">
+    <div class="catsel" id="catsel">
+      <button class="cur" id="catselBtn"><span id="catselLbl">全部分区</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="panel" id="catselPanel"></div>
+    </div>
+    <div class="sort">
+      <button data-sort="view" class="on">按热度</button>
+      <button data-sort="new">最新发布</button>
+    </div>
+  </div>
+
+  <!-- 精选网格 -->
+  <section class="sec" id="picks">
+    <div class="sec-head">
+      <div><span class="sub">01 · FEATURED</span><h2>精选推荐</h2></div>
+      <span class="note" id="picksNote"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="loadmore"><button id="moreBtn">加载更多</button></div>
+  </section>
+
+  <!-- 排行 + UP主榜 -->
+  <section class="sec" id="rank">
+    <div class="sec-head">
+      <div><span class="sub">02 · RANKING</span><h2>热度排行</h2></div>
+      <span class="note">真实播放量 · 每周更新</span>
+    </div>
+    <div class="duo">
+      <div class="panel">
+        <h3><span>TOP VIEW</span>播放排行</h3>
+        <div class="rank" id="rankv"></div>
+      </div>
+      <div class="panel">
+        <h3><span>TOP UP</span>UP主 · 番剧榜</h3>
+        <div class="rank" id="upv"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新收录 -->
+  <section class="sec" id="new">
+    <div class="sec-head">
+      <div><span class="sub">03 · RECENT</span><h2>最新收录</h2></div>
+      <span class="note">按发布时间排序</span>
+    </div>
+    <div class="grid" id="newGrid"></div>
+  </section>
+
+  <!-- 自制视频（保留备用） -->
+  <section class="sec" id="my">
+    <div class="sec-head">
+      <div><span class="sub">04 · MY LIBRARY</span><h2>自制视频</h2></div>
+      <span class="note">自有内容 · 保留备用</span>
+    </div>
+    <div class="grid" id="myv"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Copyright © 2026 CYCU 视频频道 · 数据来源 B站公开 API · 视频经 iframe 外链引用，不占用本站存储</div>
+    <div><a href="index.html" style="color:#71717a;text-decoration:none">回到首页</a></div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const S=(window.SITE_DATA||{videos:[]});
+const VIDEOS=S.videos||[];
+const PLAY_PAGE="watch.html?bvid=";
+const CHAN_PAGE="channel.html?cat=";
+const fmt={
+  view:v=>v>=10000?(v/10000).toFixed(1)+"万":String(v||0),
+  dur:s=>{s=+(s||0);return s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"—"},
+  date:t=>{if(!t)return"—";const d=new Date(t*1000);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cover=p=>(p||"").replace("http://","https://");
+const state={cat:"全部",sort:"view",q:"",limit:18};
+
+/* ===== 分类体系：分区 -> 大类（两级筛选，覆盖全部分区） ===== */
+const GROUPS=[
+  ["舞蹈",["宅舞","颜值·网红舞","明星舞蹈","舞蹈综合","街舞","国风舞蹈","舞蹈教程"]],
+  ["娱乐·搞笑",["搞笑","鬼畜剧场","鬼畜调教","小剧场"]],
+  ["动画·创作",["MMD·3D","同人·手书","音MAD","MAD·AMV","VOCALOID·UTAU","人力VOCALOID","AI影像","国产动画","绘画"]],
+  ["生活·日常",["日常","社会","社会·美食·旅行","三农","出行","喵星人","动物二创","亲子","野生技能协会","手工"]],
+  ["知识·科技",["科学科普","人文历史","社科·法律·心理","财经商业","软件应用","数码","设计·创意","综合","运动综合"]],
+  ["游戏",["单机游戏","手机游戏","网络游戏"]],
+  ["影视·番剧",["影视剪辑","影视杂谈","特摄","纪录片","动漫番剧"]],
+  ["音乐",["音乐综合","音乐现场","电台"]],
+  ["美食",["美食制作","美食侦探"]],
+  ["时尚·美妆",["美妆护肤","仿妆cos"]],
+  ["知识公开课",["知识公开课"]]
+];
+const GROUP_MAP={};
+GROUPS.forEach(([g,cs])=>cs.forEach(c=>GROUP_MAP[c]=g));
+const CAT_GROUP=c=>GROUP_MAP[c]||"未分类";
+const ALL_CATS=Array.from(new Set(VIDEOS.map(v=>v.tname)));
+
+function card(v){
+  return `<a class="vc" href="${PLAY_PAGE}${encodeURIComponent(v.bvid)}&cat=${encodeURIComponent(v.tname)}">
+    <div class="th"><img src="${esc(cover(v.pic))}" alt="${esc(v.title)}" loading="lazy">
+      <span class="tag">${esc(v.tname)}</span>
+      <span class="dur">${fmt.dur(v.duration)}</span></div>
+    <div class="bd"><h3>${esc(v.title)}</h3>
+      <div class="mt"><b>${esc(v.owner||"—")}</b><span class="dot"></span><span>${fmt.view(v.view)} 播放</span></div>
+    </div></a>`;
+}
+
+function filtered(){
+  let l=VIDEOS.slice();
+  if(state.cat!=="全部") l=l.filter(v=>v.tname===state.cat);
+  if(state.q){const q=state.q.toLowerCase();
+    l=l.filter(v=>(v.title+" "+(v.owner||"")+" "+(v.tname||"")).toLowerCase().includes(q));}
+  if(state.sort==="new") l.sort((a,b)=>(b.pubdate||0)-(a.pubdate||0));
+  else l.sort((a,b)=>(b.view||0)-(a.view||0));
+  return l;
+}
+
+function renderStats(){
+  const cats=new Set(VIDEOS.map(v=>v.tname));
+  const ups=new Set(VIDEOS.map(v=>v.owner).filter(Boolean));
+  const views=VIDEOS.reduce((s,v)=>s+(v.view||0),0);
+  document.getElementById("stCount").textContent=VIDEOS.length;
+  document.getElementById("stCats").textContent=cats.size;
+  document.getElementById("stUp").textContent=ups.size;
+  document.getElementById("stView").textContent=fmt.view(views);
+}
+
+function renderChannels(){
+  const gcount={},gvids={};
+  VIDEOS.forEach(v=>{
+    const g=CAT_GROUP(v.tname)||"未分类";
+    gcount[g]=(gcount[g]||0)+1; gvids[g]=(gvids[g]||0)+(v.view||0);
+  });
+  const order=GROUPS.map(([g])=>g).filter(g=>gcount[g]);
+  const el=document.getElementById("channels");
+  el.innerHTML=`<a class="channel all" href="#picks"><b>全部视频</b><span>${VIDEOS.length} 条 · ${fmt.view(VIDEOS.reduce((s,v)=>s+(v.view||0),0))} 播放</span></a>`+
+    order.map(g=>`<a class="channel" href="${CHAN_PAGE}${encodeURIComponent(g)}"><b>${esc(g)}</b><span>${gcount[g]} 条 · ${fmt.view(gvids[g])}</span></a>`).join("");
+}
+
+function renderCats(){
+  document.getElementById("catselLbl").textContent=state.cat==="全部"?"全部分区":state.cat;
+  document.getElementById("catselPanel").innerHTML=
+    GROUPS.map(([g,cs])=>{
+      const present=cs.filter(c=>ALL_CATS.includes(c));
+      if(!present.length) return "";
+      return `<div class="grp">${esc(g)}</div><div class="chips">`+
+        present.map(c=>`<button data-cat="${esc(c)}" class="${state.cat===c?"on":""}">${esc(c)}</button>`).join("")+
+        `</div>`;
+    }).join("");
+}
+
+function initCatsel(){
+  const box=document.getElementById("catsel");
+  document.getElementById("catselBtn").addEventListener("click",e=>{
+    e.stopPropagation(); box.classList.toggle("open");
+  });
+  document.getElementById("catselPanel").addEventListener("click",e=>{
+    const b=e.target.closest("[data-cat]");
+    if(b){state.cat=b.dataset.cat;state.limit=18;renderCats();renderGrid();box.classList.remove("open");}
+  });
+  document.addEventListener("click",e=>{if(!box.contains(e.target))box.classList.remove("open");});
+}
+
+function renderGrid(){
+  const list=filtered().slice(0,state.limit);
+  document.getElementById("grid").innerHTML=list.map(card).join("");
+  document.getElementById("picksNote").textContent=
+    `${list.length} 个结果${state.cat!=="全部"?" · "+state.cat:""}`;
+  document.getElementById("moreBtn").style.display=
+    filtered().length>state.limit?"block":"none";
+}
+
+function renderNew(){
+  const l=VIDEOS.slice().sort((a,b)=>(b.pubdate||0)-(a.pubdate||0)).slice(0,12);
+  document.getElementById("newGrid").innerHTML=l.map(card).join("");
+}
+
+function renderRank(){
+  const byView=VIDEOS.slice().sort((a,b)=>(b.view||0)-(a.view||0)).slice(0,10);
+  document.getElementById("rankv").innerHTML=byView.map((v,i)=>`
+    <a class="hc" href="${PLAY_PAGE}${encodeURIComponent(v.bvid)}">
+      <span class="no">${i+1}</span><span class="tt">${esc(v.title)}</span>
+      <span class="vl">${fmt.view(v.view)}</span></a>`).join("");
+  const byUp={};
+  VIDEOS.forEach(v=>{const o=v.owner||"—";byUp[o]=(byUp[o]||0)+(v.view||0);});
+  const topUp=Object.entries(byUp).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  document.getElementById("upv").innerHTML=topUp.map(([o,view],i)=>`
+    <a class="hc" href="${CHAN_PAGE}up=${encodeURIComponent(o)}">
+      <span class="no">${i+1}</span><span class="tt">${esc(o)}</span>
+      <span class="vl">${fmt.view(view)}</span></a>`).join("");
+}
+
+function renderMy(){
+  document.getElementById("myv").innerHTML=
+    `<div style="grid-column:1/-1;text-align:center;color:#a1a1aa;font-size:13px;padding:30px 0">自制视频栏目预留 · 后续接入自有内容</div>`;
+}
+
+/* 轮播 */
+let idx=0,timer=null;
+function go(i){
+  const n=document.querySelectorAll(".slide").length;
+  if(!n)return; idx=(i+n)%n;
+  document.getElementById("slides").style.transform=`translateX(-${idx*100}%)`;
+  document.querySelectorAll("#caroDots i").forEach((d,j)=>d.classList.toggle("on",j===idx));
+}
+function auto(){clearInterval(timer);timer=setInterval(()=>go(idx+1),5000);}
+function renderCaro(){
+  const top=VIDEOS.slice().sort((a,b)=>(b.view||0)-(a.view||0)).slice(0,5);
+  document.getElementById("slides").innerHTML=top.map(v=>`
+    <div class="slide"><img src="${esc(cover(v.pic))}" alt="${esc(v.title)}" loading="lazy">
+      <div class="veil"></div>
+      <div class="info">
+        <span class="k"><i></i>${esc(v.tname)} · 精选</span>
+        <h2>${esc(v.title)}</h2>
+        <div class="meta"><b>${esc(v.owner||"—")}</b><span>${fmt.view(v.view)} 播放</span>
+          <span>${fmt.date(v.pubdate)}</span></div>
+        <a class="btn-play" href="${PLAY_PAGE}${encodeURIComponent(v.bvid)}">
+          立即播放<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l14-7-4 14-4-5-6-2z"/></svg></a>
+      </div></div>`).join("");
+  document.getElementById("caroDots").innerHTML=top.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("");
+  go(0);
+  document.getElementById("caroPrev").onclick=()=>{go(idx-1);auto();};
+  document.getElementById("caroNext").onclick=()=>{go(idx+1);auto();};
+  document.querySelectorAll("#caroDots i").forEach((d,j)=>d.onclick=()=>{go(j);auto();});
+}
+
+function init(){
+  renderStats();renderChannels();renderCats();renderCaro();renderGrid();renderNew();renderRank();renderMy();
+  initCatsel();
+  go(0);auto();
+
+  document.getElementById("tabs").addEventListener("click",e=>{
+    if(e.target.closest(".catsel")) return;
+    const s=e.target.closest("[data-sort]");
+    if(s){state.sort=s.dataset.sort;
+      document.querySelectorAll("[data-sort]").forEach(b=>b.classList.toggle("on",b===s));
+      renderGrid();}
+  });
+
+  document.getElementById("moreBtn").addEventListener("click",()=>{
+    state.limit+=18;renderGrid();
+  });
+
+  let qTimer=null;
+  document.getElementById("q").addEventListener("input",e=>{
+    clearTimeout(qTimer);
+    qTimer=setTimeout(()=>{state.q=e.target.value.trim();state.limit=18;renderGrid();},250);
+  });
+
+  /* 更新标记 */
+  const m=(S.meta&&S.meta.updated)||new Date().toISOString().slice(0,10);
+  document.getElementById("updNote").textContent="本周更新 "+m;
+}
+init();
+</script>
+</body>
+</html>
