@@ -39,6 +39,17 @@ SPECIAL_TNAMES = {"动漫番剧", "知识公开课"}
 PER_REGION_LIMIT = 40
 SEARCH_GAP = 2.2
 BANGUMI_PER_KW = 8
+UPL_PAGES = 2
+
+# 指定 UP 主（名字, mid, 默认分区）：搜索按作者精确过滤 + 合集接口直取投稿
+UPLS = [
+    ("樱花动漫4K", "3546557685172790", "动漫番剧"),
+    ("言叶品番", "479188314", "动漫番剧"),
+    ("咸鱼补番", "249895268", "动漫番剧"),
+    ("哔哩大学-顶尖学府", "3537104546040088", "知识公开课"),
+    ("世界课程精选站", "3546923621419032", "知识公开课"),
+    ("常春藤名校课", "3706948794977252", "知识公开课"),
+]
 
 REGIONS = {
     119: "舞蹈", 129: "生活", 160: "亲子", 181: "影视", 188: "数码", 234: "娱乐",
@@ -87,6 +98,9 @@ SEARCH_KEYWORDS = [
     "芯片", "机器人", "3D打印", "区块链", "金融科普", "经济学原理",
     "医学", "临床医学", "儿科", "妇产科", "眼科", "口腔", "护理",
     "药学", "营养学",
+    # 名校公开课（指定 UP 主内容补充）
+    "哈佛公开课", "耶鲁公开课", "斯坦福公开课", "MIT公开课", "名校公开课",
+    "常春藤", "世界名校课程",
 ]
 
 # 番剧 / 动画名单（日番 + 国漫 + 剧场版）
@@ -310,6 +324,46 @@ def fetch_bangumi(pool, seen):
     return n
 
 
+def fetch_ups(pool, seen):
+    n = 0
+    for i, (name, mid, fb) in enumerate(UPLS):
+        got = 0
+        # 通道一：视频搜索按作者精确过滤
+        for pg in range(1, UPL_PAGES + 1):
+            d = get_retry(plain_search_url("video", name, pg), tries=2,
+                          require_result=True, use_curl=True)
+            res = ((d or {}).get("data") or {}).get("result") or []
+            mine = [r for r in res if (r.get("author") or "").strip() == name]
+            got += add(pool, seen, mine, "UP主·" + name, fb)
+            if pg < UPL_PAGES:
+                time.sleep(SEARCH_GAP)
+        # 通道二：合集/系列接口直取投稿（免 wbi）
+        for pg in range(1, UPL_PAGES + 1):
+            d = get_retry("https://api.bilibili.com/x/polymer/web-space/"
+                          f"seasons_series_list?mid={mid}&page_num={pg}&page_size=20",
+                          tries=2, require_result=True)
+            il = ((d or {}).get("data") or {}).get("items_lists") or {}
+            groups = (il.get("seasons_list") or []) + (il.get("series_list") or [])
+            if not groups:
+                break
+            for g in groups:
+                for a in (g.get("archives") or []):
+                    a = dict(a)
+                    a["owner"] = {"name": name}
+                    v = norm(a, "UP主·" + name, fb)
+                    if v and v["bvid"] not in seen:
+                        seen.add(v["bvid"])
+                        pool.append(v)
+                        got += 1
+            time.sleep(1.2)
+        n += got
+        print(f"[up] {name} +{got}", flush=True)
+        if i < len(UPLS) - 1:
+            time.sleep(SEARCH_GAP)
+    print(f"[fetch] UP主接入 +{n}")
+    return n
+
+
 def main():
     pool, seen = [], set()
     t0 = time.time()
@@ -336,6 +390,7 @@ def main():
 
     fetch_searches(pool, seen)
     fetch_bangumi(pool, seen)
+    fetch_ups(pool, seen)
 
     vids = []
     for v in pool:
