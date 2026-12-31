@@ -27,34 +27,54 @@
   .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
   a{color:inherit}
 
-  header{position:sticky;top:0;z-index:50;backdrop-filter:saturate(150%) blur(14px);
-    -webkit-backdrop-filter:saturate(150%) blur(14px);background:var(--glass-strong);
-    border-bottom:1px solid var(--stroke)}
-  .bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-  .mark{width:34px;height:34px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--z800),var(--z600));
-    display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;font-family:var(--mono)}
-  .brand b{font-size:15px;font-weight:700;letter-spacing:.3px}
-  .brand span{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:1px}
-  .search{flex:1;max-width:340px;display:flex;align-items:center;gap:8px;background:var(--glass);
-    border:1px solid var(--stroke);border-radius:999px;padding:8px 14px}
+  header{position:sticky;top:0;z-index:50;background:var(--glass-strong);
+    backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px);
+    border-bottom:1px solid var(--stroke);transition:box-shadow .3s}
+  header.scrolled{box-shadow:0 10px 34px -20px rgba(24,24,27,.30)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;flex:none}
+  .mark{width:38px;height:38px;border-radius:11px;position:relative;overflow:hidden;flex:none;
+    background:linear-gradient(140deg,var(--z900) 0%,var(--z600) 100%);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;
+    font-family:var(--mono);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px -6px rgba(24,24,27,.5);
+    transition:transform .3s}
+  .brand:hover .mark{transform:rotate(-6deg) scale(1.04)}
+  .mark::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);
+    transform:translateX(-130%);transition:transform .7s}
+  .brand:hover .mark::after{transform:translateX(130%)}
+  .brand .bt{display:flex;flex-direction:column;line-height:1.15}
+  .brand .bt b{font-size:15px;font-weight:800;letter-spacing:.3px}
+  .brand .bt span{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:1.6px;margin-top:2px}
+  .search{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--z50);
+    border:1px solid var(--stroke);border-radius:12px;padding:9px 14px;transition:.2s}
+  .search:focus-within{border-color:var(--z400);box-shadow:0 0 0 3px rgba(24,24,27,.06);background:#fff}
   .search svg{flex:none;color:var(--z400)}
   .search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
   .search input::placeholder{color:var(--z400)}
-  .nav{display:flex;align-items:center;gap:6px}
-  .nav a{font-size:13px;color:var(--z600);text-decoration:none;font-weight:500;padding:8px 12px;
-    border-radius:var(--r-sm);transition:.2s;white-space:nowrap}
-  .nav a:hover{background:var(--z100);color:var(--ink)}
-  .nav a.on{background:var(--z900);color:#fff}
-  .updatenote{display:inline-flex;align-items:center;gap:8px;flex:none;font-family:var(--mono);
-    font-size:11px;letter-spacing:1px;color:var(--z500);background:var(--glass);
-    border:1px solid var(--stroke);border-radius:999px;padding:7px 13px}
-  .updatenote i{width:7px;height:7px;border-radius:50%;background:#22c55e;display:block;animation:pulse 2s infinite}
+  .nav{display:flex;align-items:center;gap:2px;background:var(--z100);border:1px solid var(--stroke);
+    border-radius:12px;padding:3px;flex:none}
+  .nav a{font-size:13px;color:var(--z600);text-decoration:none;font-weight:600;padding:7px 14px;
+    border-radius:9px;transition:.18s;white-space:nowrap}
+  .nav a:hover{color:var(--ink)}
+  .nav a.on{background:var(--z900);color:#fff;box-shadow:0 2px 6px -2px rgba(24,24,27,.5)}
+  .subbar{border-top:1px dashed var(--stroke);max-height:30px;opacity:1;overflow:hidden;
+    transition:max-height .3s ease,opacity .3s ease}
+  .subbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding-top:6px;padding-bottom:6px}
+  .subbar .left{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
+    color:var(--z500);letter-spacing:.6px}
+  .subbar .left i{width:6px;height:6px;border-radius:50%;background:#22c55e;display:block;animation:pulse 2s infinite}
+  .subbar .right{display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--z600)}
+  .subbar .right b{font-weight:700;color:var(--ink)}
+  .subbar .right a{color:var(--z600);text-decoration:none;font-family:var(--mono);font-size:11px}
+  .subbar .right a:hover{color:var(--ink);text-decoration:underline}
+  header.mini .subbar{max-height:0;opacity:0}
   @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{opacity:.55;box-shadow:0 0 0 5px rgba(34,197,94,0)}}
-  @media(max-width:900px){.brand span{display:none}}
+  @media(max-width:900px){.brand .bt span{display:none}}
   @media(max-width:840px){.search{max-width:200px}}
   @media(max-width:640px){.search{display:none}}
-  @media(max-width:560px){.nav .hide-sm{display:none}}
+  @media(max-width:560px){.nav .hide-sm{display:none}.subbar .right .mail{display:none}}
 
   .stage{margin:24px 0 8px}
   .playerbox{position:relative;aspect-ratio:16/9;background:var(--z900);border-radius:var(--r-lg);
@@ -127,9 +147,12 @@
 </style>
 </head>
 <body>
-<header>
+<header id="hd">
   <div class="wrap bar">
-    <a class="brand" href="index.html"><span class="mark">CY</span><b>视频频道</b><span>精选高清</span></a>
+    <a class="brand" href="index.html">
+      <span class="mark">CY</span>
+      <span class="bt"><b>视频频道</b><span>精选高清</span></span>
+    </a>
     <label class="search">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="搜索视频（回车跳转频道页）" aria-label="搜索视频">
@@ -139,12 +162,12 @@
       <a href="channel.html" class="hide-sm">频道</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
-    <span class="updatenote"><i></i><span id="upd">更新于 —</span></span>
-    <span class="author" title="尘渊文化">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
-      <b>尘渊文化</b>
-      <a href="mailto:samhoclub@163.com" aria-label="邮箱">samhoclub@163.com</a>
-    </span>
+  </div>
+  <div class="subbar" id="sub">
+    <div class="wrap">
+      <span class="left"><i></i><span id="upd">更新于 —</span></span>
+      <span class="right"><b>尘渊文化</b><span>微信 cy321one</span><a class="mail" href="mailto:samhoclub@163.com">samhoclub@163.com</a></span>
+    </div>
   </div>
 </header>
 
@@ -341,11 +364,19 @@
     }
   });
 
-  /* ---- 回到顶部 ---- */
+  /* ---- 回到顶部 + 导航收起 ---- */
   var toTop = $("toTop");
+  var hd = document.getElementById("hd");
+  function hdState(){
+    var y = window.scrollY;
+    if(y > 160) hd.classList.add("mini"); else hd.classList.remove("mini");
+    if(y > 40) hd.classList.add("scrolled"); else hd.classList.remove("scrolled");
+  }
   window.addEventListener("scroll", function(){
+    hdState();
     toTop.className = window.scrollY > 600 ? "show" : "";
   }, {passive:true});
+  hdState();
   toTop.onclick = function(){ window.scrollTo({top:0, behavior:"smooth"}); };
 })();
 </script>
