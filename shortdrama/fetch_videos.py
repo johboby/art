@@ -32,13 +32,14 @@ HDR = {"User-Agent": UA, "Referer": "https://www.bilibili.com",
        "Origin": "https://www.bilibili.com", "Cookie": COOKIE}
 
 KEEP = 4000
-POPULAR_PAGES = 6
+POPULAR_PAGES = 8
 RETRY = 3
-MIN_DURATION = 60
+# 正片标准：剔除所有 <10 分钟的短视频（用户反馈“只有几分钟，不对”）
+MIN_DURATION = 600
 SPECIAL_TNAMES = {"动漫番剧", "知识公开课"}
-PER_REGION_LIMIT = 40
+PER_REGION_LIMIT = 60
 SEARCH_GAP = 2.2
-BANGUMI_PER_KW = 8
+BANGUMI_PER_KW = 10
 UPL_PAGES = 2
 
 # 分组配额（解决“知识公开课 69% / 纪录片 0”失衡）：按前端频道分组预留名额
@@ -442,7 +443,7 @@ def fetch_bangumi(pool, seen):
             dur = _dur_sec(r.get("duration", 0))
             title = re.sub(r"<[^>]+>", "", r.get("title", "")).strip()
             has_ep = bool(re.search(r"第\s*\d+\s*[话集]", title))
-            if dur >= 240 and (has_ep or kw in title):
+            if dur >= 480 and (has_ep or kw in title):
                 v = norm({
                     "bvid": r.get("bvid"),
                     "title": title,
