@@ -159,6 +159,16 @@
   .foot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:22px 0}
   .foot p{font-size:12px;color:var(--muted)}
   .foot .fm{font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:1px}
+  .author{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:12px;color:var(--z600);
+    background:var(--glass);border:1px solid var(--stroke);border-radius:999px;padding:6px 13px;white-space:nowrap}
+  .author b{font-weight:700;color:var(--ink)}
+  .author a{color:var(--z600);text-decoration:none;font-family:var(--mono);font-size:11px}
+  .author a:hover{color:var(--ink);text-decoration:underline}
+  .author svg{flex:none;color:var(--z400)}
+  .foot .author{padding:0;background:none;border:0;border-radius:0;color:var(--muted);white-space:normal;gap:14px;font-size:12px}
+  .foot .author a{color:var(--muted);font-size:12px}
+  .foot .author a:hover{color:var(--ink)}
+  @media(max-width:560px){.author{display:none}.foot .author{display:inline-flex}}
 
   #toTop{position:fixed;right:20px;bottom:26px;z-index:60;width:42px;height:42px;border-radius:50%;
     background:var(--z900);color:#fff;border:0;cursor:pointer;box-shadow:var(--shadow-lift);
@@ -181,6 +191,11 @@
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
     <span class="updatenote"><i></i><span id="upd">更新于 —</span></span>
+    <span class="author" title="尘渊文化">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      <b>尘渊文化</b>
+      <a href="mailto:samhoclub@163.com" aria-label="邮箱">samhoclub@163.com</a>
+    </span>
   </div>
 </header>
 
@@ -224,6 +239,13 @@
   <div class="wrap foot">
     <p>CYCU 视频频道 · 精选 B站高清视频 / 番剧 / 公开课 · 每周一自动更新</p>
     <span class="fm" id="footStat"></span>
+  </div>
+  <div class="wrap foot" style="padding-top:0;justify-content:flex-start;border-top:1px solid var(--stroke)">
+    <span class="author" style="padding:0;background:none;border:0;border-radius:0;color:var(--muted);white-space:normal;gap:14px;font-size:12px">
+      <b style="font-weight:700;color:var(--ink)">尘渊文化</b>
+      <span>微信：<a href="javascript:void(0)" style="color:var(--muted);text-decoration:none" onclick="navigator.clipboard&&navigator.clipboard.writeText('cy321one');this.textContent='已复制'" title="点击复制微信号">cy321one</a></span>
+      <span>邮箱：<a href="mailto:samhoclub@163.com" style="color:var(--muted);text-decoration:none">samhoclub@163.com</a></span>
+    </span>
   </div>
 </footer>
 
