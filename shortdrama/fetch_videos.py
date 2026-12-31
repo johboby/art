@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""CYCU 视频频道 · 从 B站公开 API 抓取真实高清视频数据
+
+- 综合排行榜 + 热门推荐(6页) + 多分区榜单（风控重试）
+- 公开课/知识向关键词搜索（非 wbi 接口，curl 子进程稳定）
+- 番剧双通道：media_bangumi 封面校验 + video 正片搜索（可站内播放）
+- 全部 ≥ MIN_DURATION 秒，剔除“几秒介绍”类短视频
+- 输出 public/data.js（window.SITE_DATA），仅外链引用，无任何外部跳转
+"""
+import gzip
+import json
+import pathlib
+import re
+import subprocess
+import time
+import urllib.parse
+import urllib.request
+
+try:
+    import brotli
+    _HAVE_BROTLI = True
+except ImportError:
+    _HAVE_BROTLI = False
+
+OUT = pathlib.Path(__file__).parent / "public" / "data.js"
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+COOKIE = ("buvid3=0A2F8A2A-7E2D-4C4E-8B0A-1E2F3A4B5C6Dinfoc; "
+          "b_nut=1; CURRENT_FNVAL=4048; "
+          "buvid4=7E2D4C4E-8B0A-1E2F-3A4B-5C6D7E8F9A0Binfoc")
+HDR = {"User-Agent": UA, "Referer": "https://www.bilibili.com",
+       "Origin": "https://www.bilibili.com", "Cookie": COOKIE}
+
+KEEP = 4000
+POPULAR_PAGES = 6
+RETRY = 3
+MIN_DURATION = 60
+SPECIAL_TNAMES = {"动漫番剧", "知识公开课"}
+PER_REGION_LIMIT = 40
+SEARCH_GAP = 2.2
+BANGUMI_PER_KW = 8
+
+REGIONS = {
+    119: "舞蹈", 129: "生活", 160: "亲子", 181: "影视", 188: "数码", 234: "娱乐",
+    211: "汽车", 223: "美食", 217: "动物圈", 155: "鬼畜", 177: "电视剧",
+    1: "动画", 3: "音乐", 36: "知识", 4: "游戏", 138: "时尚", 5: "科技",
+    167: "纪录片", 13: "番剧", 176: "电影",
+}
+
+# 公开课 / 知识向搜索关键词（学科·编程·考证·语言·艺术·生活·科普）
+SEARCH_KEYWORDS = [
+    # 综合与基础学科
+    "公开课", "大学公开课", "名师讲座", "高等数学", "线性代数", "概率论",
+    "离散数学", "大学物理", "普通物理", "化学", "有机化学", "生物",
+    "细胞生物学", "分子生物学", "遗传学", "生理学", "解剖学", "病理学",
+    "药理学", "中医学", "针灸", "天文学", "地理", "气象学", "考古",
+    "博物馆", "故宫", "哲学", "心理学", "心理学导论", "社会学", "文学",
+    "诗词", "成语", "书法", "国画", "围棋", "象棋", "历史", "世界史",
+    "中国史",
+    # 计算机 / 编程
+    "编程", "编程入门", "Python教程", "Java教程", "C语言", "前端开发",
+    "Vue教程", "React教程", "数据结构", "算法", "操作系统",
+    "计算机组成原理", "数据库", "SQL", "Linux", "Git", "Docker",
+    "网络安全", "机器学习", "深度学习", "人工智能", "AI大模型",
+    "自然语言处理", "计算机视觉", "Unity游戏开发", "Blender教程",
+    "PR剪辑", "AE特效", "PS教程", "CAD教程", "影视后期", "摄影",
+    "无人机", "航拍",
+    # 考研 / 考证 / 财经
+    "考研", "考研数学", "考研政治", "考研英语", "法考", "罗翔说刑法",
+    "注册会计师", "会计", "经济学", "金融学", "公务员", "申论", "行测",
+    "教师资格证", "执业医师", "护士资格", "一级建造师", "消防工程师",
+    "心理咨询师",
+    # 语言
+    "英语学习", "英语四级", "英语六级", "雅思", "托福", "英语口语",
+    "英语听力", "日语", "日语N1", "韩语", "法语", "德语", "西班牙语",
+    "俄语", "阿拉伯语",
+    # 艺术
+    "素描", "油画", "水彩", "插画", "钢琴", "吉他", "古筝", "二胡",
+    "声乐", "播音主持", "配音", "京剧", "相声", "街舞教学",
+    # 生活
+    "健身", "瑜伽", "游泳", "羽毛球", "太极", "滑雪", "烹饪",
+    "美食教程", "做菜", "烘焙", "咖啡", "茶艺", "收纳整理", "育儿",
+    "早教", "园艺", "宠物训练", "钓鱼", "徒步", "露营", "旅行",
+    # 科普 / 医学
+    "科普", "李永乐", "纪录片", "宇宙", "量子力学", "相对论", "进化论",
+    "恐龙", "海洋", "动物世界", "植物百科", "航天", "火箭", "探月",
+    "芯片", "机器人", "3D打印", "区块链", "金融科普", "经济学原理",
+    "医学", "临床医学", "儿科", "妇产科", "眼科", "口腔", "护理",
+    "药学", "营养学",
+]
+
+# 番剧 / 动画名单（日番 + 国漫 + 剧场版）
+BANGUMI_KWS = [
+    "间谍过家家", "葬送的芙莉莲", "鬼灭之刃", "孤独摇滚", "咒术回战",
+    "我的青春恋爱物语", "紫罗兰永恒花园", "进击的巨人", "四月是你的谎言",
+    "轻音少女", "辉夜大小姐", "命运石之门", "排球少年", "我推的孩子",
+    "蓝锁", "电锯人", "无职转生", "关于我转生变成史莱姆",
+    "从零开始的异世界生活", "刀剑神域", "一拳超人", "齐木楠雄的灾难",
+    "日常", "黑子的篮球", "灌篮高手", "龙珠", "火影忍者", "海贼王",
+    "死神", "银魂", "犬夜叉", "魔卡少女樱", "美少女战士", "名侦探柯南",
+    "蜡笔小新", "哆啦A梦", "宝可梦", "数码宝贝", "奥特曼", "假面骑士",
+    "机动战士高达", "新世纪福音战士", "天元突破", "斩服少女",
+    "少女终末旅行", "虫师", "夏目友人帐", "萤火之森", "千与千寻",
+    "龙猫", "哈尔的移动城堡", "天空之城", "幽灵公主", "侧耳倾听",
+    "借东西的小人", "钢之炼金术师", "全职猎人", "Fate", "魔法少女小圆",
+    "冰菓", "银之匙", "深夜食堂", "摇曳露营", "吹响吧上低音号",
+    "实力至上主义的教室", "五等分的花嫁", "堀与宫村", "魔法禁书目录",
+    "超电磁炮", "文豪野犬", "约定的梦幻岛", "地狱乐", "怪兽8号",
+    "药屋少女的呢喃", "中二病也要谈恋爱", "龙与虎", "凉宫春日", "幸运星",
+    "罗小黑战记", "时光代理人", "灵笼", "凡人修仙传", "斗罗大陆",
+    "完美世界", "仙逆", "遮天", "斗破苍穹", "画江湖之不良人",
+    "秦时明月", "一人之下", "雾山五行", "大理寺日志", "伍六七",
+    "中国奇谭", "天官赐福", "魔道祖师",
+]
+
+
+def _maybe_decompress(raw, enc):
+    if enc == "gzip":
+        try:
+            return gzip.decompress(raw)
+        except Exception:
+            return raw
+    if enc == "br":
+        if _HAVE_BROTLI:
+            try:
+                return brotli.decompress(raw)
+            except Exception:
+                return raw
+        return raw
+    if raw[:2] == b"\x1f\x8b":
+        try:
+            return gzip.decompress(raw)
+        except Exception:
+            return raw
+    return raw
+
+
+def get(url, timeout=20):
+    h = dict(HDR)
+    h["Accept"] = "application/json, text/plain, */*"
+    h["Accept-Language"] = "zh-CN,zh;q=0.9"
+    h["Accept-Encoding"] = "gzip, deflate, br"
+    req = urllib.request.Request(url, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = _maybe_decompress(r.read(), r.headers.get("Content-Encoding"))
+        return json.loads(raw.decode("utf-8"))
+
+
+def curl_get(url, timeout=20):
+    cmd = [
+        "curl", "-s", "--compressed", "--max-time", str(timeout),
+        "-H", f"User-Agent: {UA}",
+        "-H", "Referer: https://www.bilibili.com/video",
+        "-H", "Origin: https://www.bilibili.com",
+        "-H", "Accept: application/json, text/plain, */*",
+        "-H", "Accept-Language: zh-CN,zh;q=0.9",
+        "-H", "Accept-Encoding: gzip, deflate, br",
+        "-H", f"Cookie: {COOKIE}",
+        url,
+    ]
+    try:
+        out = subprocess.run(cmd, capture_output=True, timeout=timeout + 5)
+        return json.loads(out.stdout.decode("utf-8"))
+    except Exception:
+        return None
+
+
+def get_retry(url, tries=RETRY, require_result=True, use_curl=False):
+    fetcher = curl_get if use_curl else get
+    for i in range(tries):
+        try:
+            d = fetcher(url)
+            if not d:
+                time.sleep(1.2 + i * 0.8)
+                continue
+            if d.get("code") == 0:
+                if require_result and d.get("data") is None:
+                    time.sleep(1.5 + i)
+                    continue
+                return d
+            if d.get("code") in (-352, -412):
+                time.sleep(1.2 + i * 0.8)
+                continue
+            return d
+        except Exception:
+            time.sleep(0.6)
+    return None
+
+
+def _dur_sec(v):
+    if isinstance(v, str) and ":" in v:
+        sec = 0
+        for p in [int(x) for x in v.split(":")]:
+            sec = sec * 60 + p
+        return sec
+    if isinstance(v, (int, float)):
+        return int(v // 1000) if v > 1000000 else int(v)
+    return 0
+
+
+def norm(it, source, tname_fallback=""):
+    bvid = it.get("bvid")
+    title = re.sub(r"<[^>]+>", "", (it.get("title") or "")).strip()
+    pic = (it.get("pic") or "").strip()
+    if not bvid or not title or not pic:
+        return None
+    stat = it.get("stat") or {}
+    owner = it.get("owner") or {}
+    if isinstance(owner, str):
+        owner = {"name": owner}
+    if not owner.get("name"):
+        owner = {"name": it.get("author") or ""}
+    tname = (it.get("tname") or tname_fallback or "综合").strip()
+    pic = pic.replace("http://", "https://")
+    if pic.startswith("//"):
+        pic = "https:" + pic
+    return {
+        "bvid": bvid,
+        "title": re.sub(r"\s+", " ", re.sub(r"&lt;|&gt;|&amp;|&quot;|&#39;", " ", title)).strip(),
+        "pic": pic,
+        "owner": (owner.get("name") or "").strip(),
+        "tname": tname,
+        "view": stat.get("view") or it.get("play") or 0,
+        "like": stat.get("like") or it.get("like") or 0,
+        "danmaku": stat.get("danmaku") or it.get("danmaku") or it.get("video_review") or 0,
+        "duration": _dur_sec(it.get("duration", 0)),
+        "pubdate": it.get("pubdate") or it.get("ctime") or 0,
+        "desc": re.sub(r"\s+", " ", (it.get("desc") or it.get("description") or "")).strip()[:220],
+        "src": source,
+    }
+
+
+def add(pool, seen, items, source, fb=""):
+    n = 0
+    for it in items:
+        v = norm(it, source, fb)
+        if v and v["bvid"] not in seen:
+            seen.add(v["bvid"])
+            pool.append(v)
+            n += 1
+    return n
+
+
+def plain_search_url(st, kw, page=1):
+    p = {"search_type": st, "keyword": kw, "page": page}
+    if st == "video":
+        p["page_size"] = 20
+    return "https://api.bilibili.com/x/web-interface/search/type?" + urllib.parse.urlencode(p)
+
+
+def fetch_searches(pool, seen):
+    n = 0
+    for i, kw in enumerate(SEARCH_KEYWORDS):
+        d = get_retry(plain_search_url("video", kw), tries=2,
+                      require_result=True, use_curl=True)
+        res = ((d or {}).get("data") or {}).get("result") or []
+        n += add(pool, seen, res, "搜索·" + kw, "知识公开课")
+        if i % 10 == 9:
+            print(f"[search] {i + 1}/{len(SEARCH_KEYWORDS)} 累计 +{n}", flush=True)
+        if i < len(SEARCH_KEYWORDS) - 1:
+            time.sleep(SEARCH_GAP)
+    print(f"[fetch] 关键词搜索 +{n}")
+    return n
+
+
+def fetch_bangumi(pool, seen):
+    n = 0
+    for i, kw in enumerate(BANGUMI_KWS):
+        cover = ""
+        d = get_retry(plain_search_url("media_bangumi", kw), tries=2,
+                      require_result=True, use_curl=True)
+        bres = ((d or {}).get("data") or {}).get("result") or []
+        if bres:
+            cover = (bres[0].get("cover") or "").replace("http://", "https://")
+            if cover.startswith("//"):
+                cover = "https:" + cover
+        d = get_retry(plain_search_url("video", kw), tries=2,
+                      require_result=True, use_curl=True)
+        vres = ((d or {}).get("data") or {}).get("result") or []
+        picked = 0
+        for r in vres:
+            if picked >= BANGUMI_PER_KW:
+                break
+            dur = _dur_sec(r.get("duration", 0))
+            title = re.sub(r"<[^>]+>", "", r.get("title", "")).strip()
+            has_ep = bool(re.search(r"第\s*\d+\s*[话集]", title))
+            if dur >= 240 and (has_ep or kw in title):
+                v = norm({
+                    "bvid": r.get("bvid"),
+                    "title": title,
+                    "pic": r.get("pic") or cover,
+                    "owner": {"name": "番剧·" + kw},
+                    "tname": "动漫番剧",
+                    "stat": {"view": r.get("play", 0), "like": r.get("like", 0),
+                             "danmaku": r.get("danmaku", 0)},
+                    "duration": dur,
+                    "pubdate": r.get("pubdate", 0),
+                    "desc": f"{kw} · 番剧精选，站内播放",
+                }, "番剧·" + kw, "动漫番剧")
+                if v and v["bvid"] not in seen:
+                    seen.add(v["bvid"])
+                    pool.append(v)
+                    n += 1
+                    picked += 1
+        if i % 10 == 9:
+            print(f"[bangumi] {i + 1}/{len(BANGUMI_KWS)} 累计 +{n}", flush=True)
+        if i < len(BANGUMI_KWS) - 1:
+            time.sleep(SEARCH_GAP)
+    print(f"[fetch] 番剧接入 +{n}")
+    return n
+
+
+def main():
+    pool, seen = [], set()
+    t0 = time.time()
+
+    d = get_retry("https://api.bilibili.com/x/web-interface/ranking/v2?rid=0&type=all")
+    if d and d.get("code") == 0:
+        n = add(pool, seen, (d.get("data") or {}).get("list") or [], "排行榜")
+        print(f"[fetch] 综合排行榜 +{n}")
+
+    for pg in range(1, POPULAR_PAGES + 1):
+        d = get_retry(f"https://api.bilibili.com/x/web-interface/popular?page={pg}")
+        if d and d.get("code") == 0:
+            n = add(pool, seen, (d.get("data") or {}).get("list") or [], f"热门{pg}")
+            print(f"[fetch] 热门 第{pg}页 +{n}")
+        time.sleep(0.6)
+
+    for rid, name in REGIONS.items():
+        d = get_retry(f"https://api.bilibili.com/x/web-interface/ranking/v2?rid={rid}&type=all")
+        if d and d.get("code") == 0:
+            lst = (d.get("data") or {}).get("list") or []
+            n = add(pool, seen, lst[:PER_REGION_LIMIT], f"{name}榜")
+            print(f"[fetch] {name}榜 +{n}")
+        time.sleep(0.4)
+
+    fetch_searches(pool, seen)
+    fetch_bangumi(pool, seen)
+
+    vids = []
+    for v in pool:
+        if v["duration"] >= MIN_DURATION and v["pic"].startswith("https://"):
+            vids.append(v)
+
+    specials = sorted([v for v in vids if v["tname"] in SPECIAL_TNAMES],
+                      key=lambda x: -x["view"])
+    others = sorted([v for v in vids if v["tname"] not in SPECIAL_TNAMES],
+                    key=lambda x: -x["view"])
+    final = (specials + others)[:KEEP]
+
+    data = {
+        "updated": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+        "count": len(final),
+        "videos": final,
+    }
+    OUT.write_text("window.SITE_DATA = " +
+                   json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
+                   encoding="utf-8")
+
+    from collections import Counter
+    c = Counter(v["tname"] for v in final)
+    print(f"\n[done] 共 {len(final)} 条（原始 {len(pool)}，≥{MIN_DURATION}s 后 {len(vids)}）"
+          f" 耗时 {int(time.time() - t0)}s")
+    print("[done] 分区分布:", dict(c.most_common(15)))
+    print(f"[done] 输出 {OUT} ({OUT.stat().st_size} bytes)")
+
+
+if __name__ == "__main__":
+    main()
