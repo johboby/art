@@ -349,6 +349,18 @@
   }
   V.forEach(function(v){ v.grp = groupOf(v.tname); });
 
+  /* ---- 图片尺寸优化：B站 CDN 支持 @WxH_1c.webp 裁剪后缀，带宽↓~80% ---- */
+  var _picsfx = function(u, w, h){
+    u = String(u || "");
+    if(!u) return u;
+    if(/@\d+w/.test(u) || /\?/.test(u)) return u;   // 已带后缀或查询串则不重复处理
+    return u + "@" + w + "w_" + h + "h_1c.webp";
+  };
+  V.forEach(function(v){
+    v.full = v.pic || "";                 // 原图/大图（轮播用）
+    v.pic  = _picsfx(v.pic, 480, 270);    // 卡片缩略图（列表用）
+  });
+
   var $ = function(id){ return document.getElementById(id); };
   function fmt(n){
     n = n || 0;
@@ -390,7 +402,7 @@
   if(top.length){
     $("caro").hidden = false;
     $("slides").innerHTML = top.map(function(v,i){
-      return '<div class="slide"><img src="' + esc(v.pic) + '" alt="" decoding="async" ' +
+      return '<div class="slide"><img src="' + esc(v.full || v.pic) + '" alt="" decoding="async" ' +
         (i ? 'loading="lazy"' : 'fetchpriority="high"') + '><div class="veil"></div><div class="info">' +
         '<span class="k"><i></i>' + esc(v.tname) + ' · ' + esc(v.owner) + '</span>' +
         '<h2>' + esc(v.title) + '</h2>' +

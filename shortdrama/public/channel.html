@@ -303,6 +303,17 @@
   }
   V.forEach(function(v){ v.grp = groupOf(v.tname); });
 
+  /* ---- 图片尺寸优化：B站 CDN 支持 @WxH_1c.webp 裁剪后缀，带宽↓~80% ---- */
+  var _picsfx = function(u, w, h){
+    u = String(u || "");
+    if(!u) return u;
+    if(/@\d+w/.test(u) || /\?/.test(u)) return u;
+    return u + "@" + w + "w_" + h + "h_1c.webp";
+  };
+  V.forEach(function(v){
+    v.pic = _picsfx(v.pic, 480, 270);
+  });
+
   var $ = function(id){ return document.getElementById(id); };
   function fmt(n){
     n = n || 0;
