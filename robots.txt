@@ -1,0 +1,28 @@
+User-agent: *
+Allow: /
+Disallow: /cycu/search.xml
+Disallow: /cycu/list/
+Disallow: /cycu/index/
+
+# 百度蜘蛛单独配置
+User-agent: baiduspider
+Allow: /
+Disallow: /cycu/list/
+
+# 爬虫限速
+Crawl-delay: 3
+
+Sitemap: https://oneshu.gitee.io/sitemap.xml
+
+# AI 爬虫：允许读取内容（提升 AI 检索曝光），但不抓取交互/隐私页
+User-agent: GPTBot
+Allow: /
+Disallow: /cycu/contact/
+User-agent: ChatGPT-User
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
