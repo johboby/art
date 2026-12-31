@@ -144,6 +144,25 @@
     background:var(--z900);color:#fff;border:0;cursor:pointer;box-shadow:var(--shadow-lift);
     display:grid;place-items:center;opacity:0;pointer-events:none;transition:.25s}
   #toTop.show{opacity:1;pointer-events:auto}
+  a,button,input{outline:none}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--z900);outline-offset:2px;border-radius:8px}
+  .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .mbtn{display:none;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--stroke);
+    border-radius:10px;background:var(--z50);color:var(--z600);cursor:pointer;flex:none}
+  .mbtn:hover{color:var(--ink)}
+  .msearch{max-height:0;overflow:hidden;opacity:0;transition:max-height .25s ease,opacity .25s ease;border-top:1px solid transparent}
+  header.qopen .msearch{max-height:64px;opacity:1;border-top-color:var(--stroke)}
+  header.mini .msearch{max-height:0;opacity:0}
+  .msearch .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px}
+  .msearch .wrap svg{flex:none;color:var(--z400)}
+  .msearch input{flex:1;border:1px solid var(--stroke);border-radius:12px;padding:10px 14px;
+    font:inherit;font-size:14px;background:var(--z50);color:var(--ink)}
+  .msearch input:focus{border-color:var(--z400);box-shadow:0 0 0 3px rgba(24,24,27,.06);background:#fff}
+  @media(max-width:640px){.mbtn{display:flex}}
+  .btn{padding:11px 22px}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
 </style>
 </head>
 <body>
@@ -162,6 +181,15 @@
       <a href="channel.html" class="hide-sm">频道</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
+    <button class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+  </div>
+  <div class="msearch">
+    <div class="wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="mq" type="search" placeholder="搜索视频（回车跳转频道页）" aria-label="搜索视频">
+    </div>
   </div>
   <div class="subbar" id="sub">
     <div class="wrap">
@@ -363,6 +391,21 @@
       location.href = "channel.html?q=" + encodeURIComponent(this.value.trim());
     }
   });
+  /* 移动端折叠搜索 */
+  var mbtn = $("mbtn"), mq = $("mq");
+  if(mbtn && mq){
+    mbtn.addEventListener("click", function(){
+      var open = hd.classList.toggle("qopen");
+      mbtn.setAttribute("aria-expanded", open ? "true" : "false");
+      mbtn.setAttribute("aria-label", open ? "关闭搜索" : "打开搜索");
+      if(open) mq.focus();
+    });
+    mq.addEventListener("keydown", function(e){
+      if(e.key === "Enter" && this.value.trim()){
+        location.href = "channel.html?q=" + encodeURIComponent(this.value.trim());
+      }
+    });
+  }
 
   /* ---- 回到顶部 + 导航收起 ---- */
   var toTop = $("toTop");
@@ -370,6 +413,7 @@
   function hdState(){
     var y = window.scrollY;
     if(y > 160) hd.classList.add("mini"); else hd.classList.remove("mini");
+    if(hd.classList.contains("qopen")) hd.classList.remove("mini");
     if(y > 40) hd.classList.add("scrolled"); else hd.classList.remove("scrolled");
   }
   window.addEventListener("scroll", function(){

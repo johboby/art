@@ -195,9 +195,30 @@
     display:grid;place-items:center;opacity:0;pointer-events:none;transition:.25s}
   #toTop.show{opacity:1;pointer-events:auto}
   .empty{padding:60px 0;text-align:center;color:var(--z400);font-family:var(--mono);font-size:12px;letter-spacing:1.5px}
+  a,button,input{outline:none}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--z900);outline-offset:2px;border-radius:8px}
+  .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .mbtn{display:none;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--stroke);
+    border-radius:10px;background:var(--z50);color:var(--z600);cursor:pointer;flex:none}
+  .mbtn:hover{color:var(--ink)}
+  .msearch{max-height:0;overflow:hidden;opacity:0;transition:max-height .25s ease,opacity .25s ease;border-top:1px solid transparent}
+  header.qopen .msearch{max-height:64px;opacity:1;border-top-color:var(--stroke)}
+  header.mini .msearch{max-height:0;opacity:0}
+  .msearch .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px}
+  .msearch .wrap svg{flex:none;color:var(--z400)}
+  .msearch input{flex:1;border:1px solid var(--stroke);border-radius:12px;padding:10px 14px;
+    font:inherit;font-size:14px;background:var(--z50);color:var(--ink)}
+  .msearch input:focus{border-color:var(--z400);box-shadow:0 0 0 3px rgba(24,24,27,.06);background:#fff}
+  @media(max-width:640px){.mbtn{display:flex}}
+  .tab{padding:8px 16px}
+  .sort button{padding:8px 14px}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
 </style>
 </head>
 <body>
+<h1 class="vh">CYCU 视频频道 · 精选B站高清视频、番剧与公开课</h1>
 <header id="hd">
   <div class="wrap bar">
     <a class="brand" href="index.html">
@@ -213,6 +234,15 @@
       <a href="channel.html" class="hide-sm">频道</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
+    <button class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+  </div>
+  <div class="msearch">
+    <div class="wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="mq" type="search" placeholder="搜索标题 / UP主 / 分区" aria-label="搜索视频">
+    </div>
   </div>
   <div class="subbar" id="sub">
     <div class="wrap">
@@ -223,8 +253,8 @@
 </header>
 
 <main class="wrap">
-  <section class="caro" id="caro" hidden>
-    <div class="slides" id="slides"></div>
+  <section class="caro" id="caro" hidden aria-roledescription="轮播" aria-label="热门视频">
+    <div class="slides" id="slides" aria-live="off"></div>
     <button class="caro-nav prev" id="cPrev" aria-label="上一个" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m15 5-7 7 7 7"/></svg>
     </button>
@@ -249,10 +279,10 @@
   <section class="sec">
     <div class="sec-head">
       <h2 id="secTitle">全部视频</h2>
-      <span class="note" id="secCount"></span>
+      <span class="note" id="secCount" aria-live="polite"></span>
     </div>
     <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" hidden>没有匹配的视频，换个关键词试试</div>
+    <div class="empty" id="empty" aria-live="polite" hidden>没有匹配的视频，换个关键词试试</div>
     <div class="morewrap"><button class="btn-more" id="moreBtn" hidden>加载更多</button></div>
     <div class="endnote" id="endNote" hidden>— 已全部加载 —</div>
   </section>
@@ -372,6 +402,8 @@
     $("cDots").innerHTML = top.map(function(_,i){
       return '<i data-i="' + i + '"' + (i ? "" : ' class="on"') + '></i>';
     }).join("");
+    var im0 = $("slides").querySelector("img");
+    if(im0) im0.decode && im0.decode().catch(function(){});
     if(top.length > 1){
       $("cPrev").hidden = false; $("cNext").hidden = false;
       timer = setInterval(function(){ go(cur + 1); }, 5000);
@@ -514,6 +546,19 @@
     var val = this.value.trim();
     qTimer = setTimeout(function(){ st.q = val; reset(); }, 220);
   });
+  /* 移动端折叠搜索 */
+  var mbtn = $("mbtn"), mq = $("mq");
+  if(mbtn && mq){
+    mbtn.addEventListener("click", function(){
+      var open = hd.classList.toggle("qopen");
+      mbtn.setAttribute("aria-expanded", open ? "true" : "false");
+      mbtn.setAttribute("aria-label", open ? "关闭搜索" : "打开搜索");
+      if(open) mq.focus();
+    });
+    mq.addEventListener("input", function(){
+      st.q = this.value.trim(); reset();
+    });
+  }
   document.addEventListener("keydown", function(e){
     if(e.key === "/" && document.activeElement !== $("q")){
       e.preventDefault(); $("q").focus();
@@ -553,6 +598,7 @@
   function hdState(){
     var y = window.scrollY;
     if(y > 160) hd.classList.add("mini"); else hd.classList.remove("mini");
+    if(hd.classList.contains("qopen")) hd.classList.remove("mini");
     if(y > 40) hd.classList.add("scrolled"); else hd.classList.remove("scrolled");
   }
   window.addEventListener("scroll", function(){
