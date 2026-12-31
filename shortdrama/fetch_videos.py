@@ -407,14 +407,15 @@ def plain_search_url(st, kw, page=1):
 
 def fetch_searches(pool, seen):
     n = 0
-    for i, kw in enumerate(SEARCH_KEYWORDS):
+    kws = [(kw, "知识公开课") for kw in SEARCH_KEYWORDS] + EXTRA_KEYWORDS
+    for i, (kw, fb) in enumerate(kws):
         d = get_retry(plain_search_url("video", kw), tries=2,
                       require_result=True, use_curl=True)
         res = ((d or {}).get("data") or {}).get("result") or []
-        n += add(pool, seen, res, "搜索·" + kw, "知识公开课")
+        n += add(pool, seen, res, "搜索·" + kw, fb)
         if i % 10 == 9:
-            print(f"[search] {i + 1}/{len(SEARCH_KEYWORDS)} 累计 +{n}", flush=True)
-        if i < len(SEARCH_KEYWORDS) - 1:
+            print(f"[search] {i + 1}/{len(kws)} 累计 +{n}", flush=True)
+        if i < len(kws) - 1:
             time.sleep(SEARCH_GAP)
     print(f"[fetch] 关键词搜索 +{n}")
     return n
@@ -527,7 +528,7 @@ def main():
         d = get_retry(f"https://api.bilibili.com/x/web-interface/ranking/v2?rid={rid}&type=all")
         if d and d.get("code") == 0:
             lst = (d.get("data") or {}).get("list") or []
-            n = add(pool, seen, lst[:PER_REGION_LIMIT], f"{name}榜")
+            n = add(pool, seen, lst[:PER_REGION_LIMIT], f"{name}榜", force=name)
             print(f"[fetch] {name}榜 +{n}")
         time.sleep(0.4)
 
@@ -540,11 +541,30 @@ def main():
         if v["duration"] >= MIN_DURATION and v["pic"].startswith("https://"):
             vids.append(v)
 
-    specials = sorted([v for v in vids if v["tname"] in SPECIAL_TNAMES],
-                      key=lambda x: -x["view"])
-    others = sorted([v for v in vids if v["tname"] not in SPECIAL_TNAMES],
-                    key=lambda x: -x["view"])
-    final = (specials + others)[:KEEP]
+    # 去重标题（不同 bvid 的重复标题组保留播放量最高的一条）
+    by_title = {}
+    for v in sorted(vids, key=lambda x: -x["view"]):
+        by_title.setdefault(v["title"], v)
+    vids = list(by_title.values())
+
+    # 按前端分组配额均衡：先满足各分组目标，再按播放量补齐至 KEEP
+    groups = {}
+    for v in vids:
+        groups.setdefault(group_of(v["tname"]), []).append(v)
+    for g in groups:
+        groups[g].sort(key=lambda x: -x["view"])
+
+    final, used = [], set()
+    for g, target in GROUP_TARGETS.items():
+        for v in groups.get(g, [])[:target]:
+            final.append(v)
+            used.add(v["bvid"])
+    rest = [v for v in sorted(vids, key=lambda x: -x["view"]) if v["bvid"] not in used]
+    final.extend(rest[:max(0, KEEP - len(final))])
+
+    # 排序：SPECIAL 置顶 + 播放量降序，并控制总数
+    final.sort(key=lambda x: (0 if x["tname"] in SPECIAL_TNAMES else 1, -x["view"]))
+    final = final[:KEEP]
 
     data = {
         "updated": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
@@ -556,10 +576,10 @@ def main():
                    encoding="utf-8")
 
     from collections import Counter
-    c = Counter(v["tname"] for v in final)
+    c = Counter(group_of(v["tname"]) for v in final)
     print(f"\n[done] 共 {len(final)} 条（原始 {len(pool)}，≥{MIN_DURATION}s 后 {len(vids)}）"
           f" 耗时 {int(time.time() - t0)}s")
-    print("[done] 分区分布:", dict(c.most_common(15)))
+    print("[done] 分组分布:", dict(c.most_common(15)))
     print(f"[done] 输出 {OUT} ({OUT.stat().st_size} bytes)")
 
 
