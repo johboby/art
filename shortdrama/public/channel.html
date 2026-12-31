@@ -119,7 +119,8 @@
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
   .card{display:block;text-decoration:none;color:inherit;background:var(--glass);border:1px solid var(--stroke);
-    border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow);transition:.25s}
+    border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow);transition:.25s;
+    content-visibility:auto;contain-intrinsic-size:auto 260px}
   .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
   .thumb{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--z200),var(--z100));overflow:hidden}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
@@ -426,7 +427,7 @@
 
   function cardHTML(v){
     return '<a class="card" href="watch.html?bvid=' + esc(v.bvid) + '">' +
-      '<div class="thumb"><img src="' + esc(v.pic) + '" alt="' + esc(v.title) + '" loading="lazy" ' +
+      '<div class="thumb"><img src="' + esc(v.pic) + '" alt="' + esc(v.title) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
       '<span class="noimg">CYCU</span><span class="dur">' + dur(v.duration) + '</span></div>' +
