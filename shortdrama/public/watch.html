@@ -249,6 +249,7 @@
 </button>
 
 <script src="data.js" defer></script>
+<script src="desc.js" defer></script>
 <script>
 window.addEventListener("DOMContentLoaded", function(){
 (function(){
@@ -353,7 +354,34 @@ window.addEventListener("DOMContentLoaded", function(){
       '<span class="pill">' + fmt(v.like) + ' 点赞</span>' +
       '<span class="pill">' + dur(v.duration) + '</span>' +
       (v.pubdate ? '<span class="pill">' + new Date(v.pubdate*1000).toISOString().slice(0,10) + '</span>' : "");
-    $("vDesc").textContent = v.desc || "暂无简介";
+    $("vDesc").textContent = (window.DESC_MAP && window.DESC_MAP[v.bvid]) || "暂无简介";
+    /* JSON-LD 结构化数据 */
+    (function(){
+      var d = v.duration, h = Math.floor(d/3600), m = Math.floor((d%3600)/60), s = d%60;
+      var iso = "PT" + (h>0?h+"H":"") + (m>0?m+"M":"") + (s>0?s+"S":"");
+      if(iso==="PT") iso = "PT0S";
+      var desc = (window.DESC_MAP && window.DESC_MAP[v.bvid]) || "";
+      var ld = {
+        "@context":"https://schema.org",
+        "@type":"VideoObject",
+        "name": v.title,
+        "description": desc,
+        "thumbnailUrl": v.pic,
+        "contentUrl": "https://www.bilibili.com/video/" + v.bvid,
+        "uploadDate": v.pubdate ? new Date(v.pubdate*1000).toISOString().slice(0,10) : "",
+        "duration": iso,
+        "interactionStatistic": [
+          {"@type":"InteractionCounter","interactionType":"https://schema.org/WatchAction","userInteractionCount": v.view},
+          {"@type":"InteractionCounter","interactionType":"https://schema.org/LikeAction","userInteractionCount": v.like}
+        ],
+        "author": {"@type":"Organization","name": v.owner},
+        "genre": v.tname
+      };
+      var script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(ld);
+      document.head.appendChild(script);
+    })();
     $("lnkChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
     saveHist(v.bvid);
   }else{
