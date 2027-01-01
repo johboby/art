@@ -14,10 +14,17 @@ if [ ! -s public/data.js ]; then
   exit 1
 fi
 
-# 2. 准备临时源目录
+# 1.5 自主优化：去重 / BVID 校验 / 低质清理 / 描述对齐
+node scripts/auto-optimize.js --min-score 30 >> "$LOG" 2>&1
+if [ $? -ne 0 ]; then
+  echo "[cron] 自主优化失败，跳过部署" >> "$LOG"
+  exit 1
+fi
+
+# 2. 准备临时源目录（拷贝全部 public/ 资源，而非仅部分文件）
 SRC="$(mktemp -d "${TMPDIR:-/tmp}/trae-deploy.XXXXXX")"
 mkdir -p "$SRC/public"
-cp public/index.html public/watch.html public/channel.html public/data.js "$SRC/public/"
+cp -r public/* "$SRC/public/"
 
 # 3. 定位最新版部署 CLI（插件随版本升级换目录）
 CLI="$(ls -d /data/user/plugins/trae-remote-official/deployment/*/skills/deployment/scripts/trae-deploy 2>/dev/null | sort -V | tail -1)"

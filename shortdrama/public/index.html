@@ -220,6 +220,21 @@
   .hist .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
   .hist .card .cbody{padding:10px 12px 12px}
   .hist .cbody h3{font-size:12.5px}
+  .hist .viewall{margin-left:auto;flex:none;font-family:var(--mono);font-size:11px;color:var(--z500);
+    text-decoration:none;letter-spacing:.5px}
+  .hist .viewall:hover{color:var(--ink);text-decoration:underline}
+
+  .rowsec{margin:26px 0}
+  .rowsec-head{margin:26px 0 12px}
+  .rowsec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
+  .gridrow{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:thin}
+  .gridrow::-webkit-scrollbar{height:6px}
+  .gridrow::-webkit-scrollbar-thumb{background:var(--z300);border-radius:999px}
+  .gridrow .card{flex:none;width:230px}
+  .gridrow .card .cbody{padding:10px 12px 12px}
+  .gridrow .cbody h3{font-size:12.5px}
+  .newtag{position:absolute;left:8px;bottom:8px;background:var(--accent-green);color:#0a0a0b;
+    font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:1px}
 
   footer{margin-top:44px;border-top:1px solid var(--stroke);background:var(--glass)}
   .foot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:22px 0}
@@ -349,6 +364,14 @@
       <button type="button" class="tab" id="histClear">清空记录</button></div>
     <div class="row" id="histRow"></div>
   </section>
+
+  <section class="sec-head rowsec-head" id="recentHead" hidden>
+    <h2><span class="sub">NEW</span>最近更新</h2>
+    <span class="note" id="recentNote"></span>
+  </section>
+  <div class="rowsec">
+    <div class="gridrow" id="recentGrid" hidden></div>
+  </div>
 
   <nav class="channels" id="chips" aria-label="频道导航"></nav>
 
