@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://player.bilibili.com" crossorigin>
@@ -299,7 +300,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if(/科技|数码|汽车|手机|电脑/.test(t)) return "数码·汽车";
     return "知识·科普";
   }
-  V.forEach(function(v){ v.grp = groupOf(v.tname); });
+  V.forEach(function(v){ v.grp = groupOf(v.n); });
 
   /* ---- 图片尺寸优化：B站 CDN 支持 @WxH_1c.webp 裁剪后缀，带宽↓~80% ---- */
   var _picsfx = function(u, w, h){
@@ -309,7 +310,7 @@ window.addEventListener("DOMContentLoaded", function(){
     return u + "@" + w + "w_" + h + "h_1c.webp";
   };
   V.forEach(function(v){
-    v.pic = _picsfx(v.pic, 480, 270);
+    v.p = _picsfx(v.p, 480, 270);
   });
 
   if(D.updated){
@@ -320,62 +321,62 @@ window.addEventListener("DOMContentLoaded", function(){
   $("footStat").textContent = V.length + " VIDEOS · " + (D.updated || "").slice(0,10) + " · 站内播放";
 
   function cardHTML(v){
-    return '<a class="card" href="watch.html?bvid=' + esc(v.bvid) + '">' +
-      '<div class="thumb"><img src="' + esc(v.pic) + '" alt="' + esc(v.title) + '" loading="lazy" decoding="async" ' +
+    return '<a class="card" href="watch.html?bvid=' + esc(v.b) + '">' +
+      '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
-      '<span class="noimg">CYCU</span><span class="dur">' + dur(v.duration) + '</span></div>' +
-      '<div class="cbody"><h3>' + esc(v.title) + '</h3>' +
-      '<div class="cmeta"><span class="tn">' + esc(v.tname) + '</span><span class="ow">' + esc(v.owner) + '</span></div>' +
-      '<div class="cstat"><span>' + fmt(v.view) + ' 播放</span><span>' + fmt(v.danmaku) + ' 弹幕</span></div>' +
+      '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span></div>' +
+      '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
+      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+      '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
       '</div></a>';
   }
 
   /* ---- 定位视频 ---- */
   var bvid = new URLSearchParams(location.search).get("bvid") || "";
   var v = null;
-  for(var i=0;i<V.length;i++){ if(V[i].bvid === bvid){ v = V[i]; break; } }
+  for(var i=0;i<V.length;i++){ if(V[i].b === bvid){ v = V[i]; break; } }
 
   var frame = document.createElement("iframe");
   frame.setAttribute("allowfullscreen","");
   frame.setAttribute("referrerpolicy","no-referrer");
   frame.title = "CYCU 视频播放器";
   if(v){
-    frame.src = "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(v.bvid) +
+    frame.src = "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(v.b) +
       "&autoplay=0&danmaku=1";
     $("playerbox").appendChild(frame);
-    document.title = v.title + " · CYCU 视频频道";
-    $("vTitle").textContent = v.title;
+    document.title = v.t + " · CYCU 视频频道";
+    $("vTitle").textContent = v.t;
     $("vMeta").innerHTML =
-      '<span class="pill dark">' + esc(v.tname) + '</span>' +
-      '<span class="pill">' + esc(v.owner) + '</span>' +
-      '<span class="pill">' + fmt(v.view) + ' 播放</span>' +
-      '<span class="pill">' + fmt(v.danmaku) + ' 弹幕</span>' +
-      '<span class="pill">' + fmt(v.like) + ' 点赞</span>' +
-      '<span class="pill">' + dur(v.duration) + '</span>' +
-      (v.pubdate ? '<span class="pill">' + new Date(v.pubdate*1000).toISOString().slice(0,10) + '</span>' : "");
-    $("vDesc").textContent = (window.DESC_MAP && window.DESC_MAP[v.bvid]) || "暂无简介";
+      '<span class="pill dark">' + esc(v.n) + '</span>' +
+      '<span class="pill">' + esc(v.o) + '</span>' +
+      '<span class="pill">' + fmt(v.w) + ' 播放</span>' +
+      '<span class="pill">' + fmt(v.d) + ' 弹幕</span>' +
+      '<span class="pill">' + fmt(v.l) + ' 点赞</span>' +
+      '<span class="pill">' + dur(v.du) + '</span>' +
+      (v.pd ? '<span class="pill">' + new Date(v.pd*1000).toISOString().slice(0,10) + '</span>' : "");
+    $("vDesc").textContent = (window.DESC_MAP && window.DESC_MAP[v.b]) || "暂无简介";
     /* JSON-LD 结构化数据 */
     (function(){
-      var d = v.duration, h = Math.floor(d/3600), m = Math.floor((d%3600)/60), s = d%60;
+      var d = v.du, h = Math.floor(d/3600), m = Math.floor((d%3600)/60), s = d%60;
       var iso = "PT" + (h>0?h+"H":"") + (m>0?m+"M":"") + (s>0?s+"S":"");
       if(iso==="PT") iso = "PT0S";
-      var desc = (window.DESC_MAP && window.DESC_MAP[v.bvid]) || "";
+      var desc = (window.DESC_MAP && window.DESC_MAP[v.b]) || "";
       var ld = {
         "@context":"https://schema.org",
         "@type":"VideoObject",
-        "name": v.title,
+        "name": v.t,
         "description": desc,
-        "thumbnailUrl": v.pic,
-        "contentUrl": "https://www.bilibili.com/video/" + v.bvid,
-        "uploadDate": v.pubdate ? new Date(v.pubdate*1000).toISOString().slice(0,10) : "",
+        "thumbnailUrl": v.p,
+        "contentUrl": "https://www.bilibili.com/video/" + v.b,
+        "uploadDate": v.pd ? new Date(v.pd*1000).toISOString().slice(0,10) : "",
         "duration": iso,
         "interactionStatistic": [
-          {"@type":"InteractionCounter","interactionType":"https://schema.org/WatchAction","userInteractionCount": v.view},
-          {"@type":"InteractionCounter","interactionType":"https://schema.org/LikeAction","userInteractionCount": v.like}
+          {"@type":"InteractionCounter","interactionType":"https://schema.org/WatchAction","userInteractionCount": v.w},
+          {"@type":"InteractionCounter","interactionType":"https://schema.org/LikeAction","userInteractionCount": v.l}
         ],
-        "author": {"@type":"Organization","name": v.owner},
-        "genre": v.tname
+        "author": {"@type":"Organization","name": v.o},
+        "genre": v.n
       };
       var script = document.createElement("script");
       script.type = "application/ld+json";
@@ -383,7 +384,7 @@ window.addEventListener("DOMContentLoaded", function(){
       document.head.appendChild(script);
     })();
     $("lnkChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
-    saveHist(v.bvid);
+    saveHist(v.b);
   }else{
     $("missing").hidden = false;
     $("vTitle").textContent = "未找到该视频";
@@ -404,7 +405,7 @@ window.addEventListener("DOMContentLoaded", function(){
   }
   (function renderHist(){
     var map = {};
-    V.forEach(function(x){ map[x.bvid] = x; });
+    V.forEach(function(x){ map[x.b] = x; });
     var items = getHist().map(function(b){ return map[b]; }).filter(Boolean);
     if(items.length){
       $("histNote").textContent = items.length + " 条记录";
@@ -415,11 +416,11 @@ window.addEventListener("DOMContentLoaded", function(){
   /* ---- 相关推荐：同分区优先，其次同频道，按播放量排序 ---- */
   (function renderRelated(){
     if(!v) return;
-    var same = V.filter(function(x){ return x.bvid !== v.bvid && x.tname === v.tname; });
-    var grp  = V.filter(function(x){ return x.bvid !== v.bvid && x.tname !== v.tname && x.grp === v.grp; });
-    var rest = V.filter(function(x){ return x.bvid !== v.bvid && x.grp !== v.grp; });
-    function byView(a,b){ return b.view - a.view; }
-    same.sort(byView); grp.sort(byView); rest.sort(byView);
+    var same = V.filter(function(x){ return x.b !== v.b && x.n === v.n; });
+    var grp  = V.filter(function(x){ return x.b !== v.b && x.n !== v.n && x.grp === v.grp; });
+    var rest = V.filter(function(x){ return x.b !== v.b && x.grp !== v.grp; });
+    function byW(a,b){ return b.w - a.w; }
+    same.sort(byW); grp.sort(byW); rest.sort(byW);
     var rel = same.concat(grp, rest).slice(0, 12);
     $("relNote").textContent = rel.length + " 个视频";
     $("relGrid").innerHTML = rel.map(cardHTML).join("");
@@ -427,7 +428,7 @@ window.addEventListener("DOMContentLoaded", function(){
 
   /* ---- 随机播放 ---- */
   window.randPlay = function(){
-    if(V.length) location.href = "watch.html?bvid=" + V[(Math.random()*V.length)|0].bvid;
+    if(V.length) location.href = "watch.html?bvid=" + V[(Math.random()*V.length)|0].b;
   };
   $("btnRand").onclick = randPlay;
 

@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://player.bilibili.com" crossorigin>
@@ -321,7 +322,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if(/科技|数码|汽车|手机|电脑/.test(t)) return "数码·汽车";
     return "知识·科普";
   }
-  V.forEach(function(v){ v.grp = groupOf(v.tname); });
+  V.forEach(function(v){ v.grp = groupOf(v.n); });
 
   /* ---- 图片尺寸优化：B站 CDN 支持 @WxH_1c.webp 裁剪后缀，带宽↓~80% ---- */
   var _picsfx = function(u, w, h){
@@ -331,7 +332,7 @@ window.addEventListener("DOMContentLoaded", function(){
     return u + "@" + w + "w_" + h + "h_1c.webp";
   };
   V.forEach(function(v){
-    v.pic = _picsfx(v.pic, 480, 270);
+    v.p = _picsfx(v.p, 480, 270);
   });
 
   var $ = function(id){ return document.getElementById(id); };
@@ -399,7 +400,7 @@ window.addEventListener("DOMContentLoaded", function(){
     var counts = {};
     V.forEach(function(v){
       if(st.grp === "all" || v.grp === st.grp)
-        counts[v.tname] = (counts[v.tname]||0) + 1;
+        counts[v.n] = (counts[v.n]||0) + 1;
     });
     var names = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; });
     var html = '<button class="tab' + (st.tn === "all" ? " on" : "") + '" data-tn="all">全部分区</button>';
@@ -446,25 +447,25 @@ window.addEventListener("DOMContentLoaded", function(){
     var q = st.q.toLowerCase();
     var a = V.filter(function(v){
       if(st.grp !== "all" && v.grp !== st.grp) return false;
-      if(st.tn !== "all" && v.tname !== st.tn) return false;
-      if(q && (v.title + " " + v.owner + " " + v.tname).toLowerCase().indexOf(q) < 0) return false;
+      if(st.tn !== "all" && v.n !== st.tn) return false;
+      if(q && (v.t + " " + v.o + " " + v.n).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
-    if(st.sort === "view") a.sort(function(x,y){ return y.view - x.view; });
-    else if(st.sort === "new") a.sort(function(x,y){ return y.pubdate - x.pubdate; });
-    else a.sort(function(x,y){ return y.duration - x.duration; });
+    if(st.sort === "view") a.sort(function(x,y){ return y.w - x.w; });
+    else if(st.sort === "new") a.sort(function(x,y){ return y.pd - x.pd; });
+    else a.sort(function(x,y){ return y.du - x.du; });
     return a;
   }
 
   function cardHTML(v){
-    return '<a class="card" href="watch.html?bvid=' + esc(v.bvid) + '">' +
-      '<div class="thumb"><img src="' + esc(v.pic) + '" alt="' + esc(v.title) + '" loading="lazy" decoding="async" ' +
+    return '<a class="card" href="watch.html?bvid=' + esc(v.b) + '">' +
+      '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
-      '<span class="noimg">CYCU</span><span class="dur">' + dur(v.duration) + '</span></div>' +
-      '<div class="cbody"><h3>' + esc(v.title) + '</h3>' +
-      '<div class="cmeta"><span class="tn">' + esc(v.tname) + '</span><span class="ow">' + esc(v.owner) + '</span></div>' +
-      '<div class="cstat"><span>' + fmt(v.view) + ' 播放</span><span>' + fmt(v.danmaku) + ' 弹幕</span></div>' +
+      '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span></div>' +
+      '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
+      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+      '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
       '</div></a>';
   }
 
@@ -486,7 +487,7 @@ window.addEventListener("DOMContentLoaded", function(){
         : st.grp + "频道 · " + list.length + " 个视频，支持按最热、最新、最长排序。");
     $("secCount").textContent = list.length + " 个视频";
     var totView = 0, totDur = 0;
-    list.forEach(function(v){ totView += v.view||0; totDur += v.duration||0; });
+    list.forEach(function(v){ totView += v.w||0; totDur += v.du||0; });
     $("chStats").innerHTML =
       '<div class="statcard"><b>' + fmt(list.length) + '</b><span>视频</span></div>' +
       '<div class="statcard"><b>' + fmt(totView) + '</b><span>总播放</span></div>' +
@@ -540,7 +541,7 @@ window.addEventListener("DOMContentLoaded", function(){
   window.randPlay = function(){
     var a = filtered();
     if(!a.length) a = V;
-    if(a.length) location.href = "watch.html?bvid=" + a[(Math.random()*a.length)|0].bvid;
+    if(a.length) location.href = "watch.html?bvid=" + a[(Math.random()*a.length)|0].b;
   };
 
   /* ---- 回到顶部 + 导航收起 ---- */
