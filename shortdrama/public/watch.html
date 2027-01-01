@@ -255,7 +255,7 @@
     <div class="playerbox" id="playerbox">
       <div class="player-loading" id="ploading" hidden>
         <div class="spinner"></div>
-        <span>正在验证视频…</span>
+        <span>正在加载…</span>
       </div>
       <div class="missing" id="missing" hidden>视频未收录 · <a href="index.html">回首页</a> 或 <a href="javascript:randPlay()">随机看一个</a></div>
     </div>
@@ -396,25 +396,6 @@ window.addEventListener("DOMContentLoaded", function(){
   var v = null;
   for(var i=0;i<V.length;i++){ if(V[i].b === bvid){ v = V[i]; break; } }
 
-  /* ---- 验证视频是否在 B 站有效 ---- */
-  function checkVideo(bv, cb){
-    var ctrl = new AbortController();
-    var tid = setTimeout(function(){ctrl.abort();}, 8000);
-    fetch("https://api.bilibili.com/x/web-interface/view?bvid=" + encodeURIComponent(bv), {
-      signal: ctrl.signal,
-      headers: {"Accept":"application/json"}
-    })
-    .then(function(r){return r.json();})
-    .then(function(j){
-      clearTimeout(tid);
-      cb(j && j.code === 0);
-    })
-    .catch(function(){
-      clearTimeout(tid);
-      cb(true); /* API 超时/失败时保守起见当作有效，仍展示播放器 */
-    });
-  }
-
   function renderVideo(v){
     var frame = document.createElement("iframe");
     frame.setAttribute("allowfullscreen","");
@@ -422,6 +403,7 @@ window.addEventListener("DOMContentLoaded", function(){
     frame.title = "CYCU 视频播放器";
     frame.src = "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(v.b) +
       "&autoplay=0&danmaku=1";
+    frame.onload = function(){ $("ploading").hidden = true; };
     $("playerbox").appendChild(frame);
     document.title = v.t + " · CYCU 视频频道";
     $("vTitle").textContent = v.t;
@@ -467,16 +449,7 @@ window.addEventListener("DOMContentLoaded", function(){
 
   if(v){
     $("ploading").hidden = false;
-    checkVideo(v.b, function(ok){
-      $("ploading").hidden = true;
-      if(ok){
-        renderVideo(v);
-      }else{
-        $("missing").hidden = false;
-        $("vTitle").textContent = "该视频已失效";
-        $("vDesc").textContent = "此视频在 B 站已下架，无法播放。试试随机播放或回首页浏览。";
-      }
-    });
+    renderVideo(v);
   }else{
     $("missing").hidden = false;
     $("vTitle").textContent = "未找到该视频";
