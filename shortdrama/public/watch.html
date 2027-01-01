@@ -22,9 +22,24 @@
     --stroke:rgba(0,0,0,.08); --stroke-strong:rgba(0,0,0,.14);
     --shadow:0 1px 2px rgba(24,24,27,.04),0 12px 30px -18px rgba(24,24,27,.22);
     --shadow-lift:0 2px 4px rgba(24,24,27,.06),0 18px 40px -16px rgba(24,24,27,.30);
+    --accent-green:#22c55e;
+    --dur-bg:rgba(0,0,0,.72);
     --r-sm:8px; --r-md:14px; --r-lg:20px;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     --mono:"SF Mono","JetBrains Mono","Fira Code",Consolas,ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root{
+      --z50:#0a0a0b; --z100:#141416; --z200:#1c1c1f; --z300:#26262a;
+      --z400:#3a3a40; --z500:#52525b; --z600:#6b6b75;
+      --z700:#8a8a95; --z800:#a0a0aa; --z900:#ffffff;
+      --ink:#fafafa; --muted:#a0a0aa; --bg:#0a0a0b;
+      --glass:rgba(255,255,255,.06); --glass-strong:rgba(255,255,255,.10);
+      --stroke:rgba(255,255,255,.10); --stroke-strong:rgba(255,255,255,.18);
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -18px rgba(0,0,0,.6);
+      --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 18px 40px -16px rgba(0,0,0,.7);
+      --dur-bg:rgba(0,0,0,.85);
+    }
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -32,6 +47,8 @@
     -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
   .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
   a{color:inherit}
+  .skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--z900);color:#fff;padding:10px 16px;border-radius:0 0 8px 0;font-size:13px;font-weight:600;text-decoration:none;transition:left .2s}
+  .skip:focus{left:0}
 
   header{position:sticky;top:0;z-index:50;background:var(--glass-strong);
     backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px);
@@ -70,7 +87,7 @@
     padding-top:6px;padding-bottom:6px}
   .subbar .left{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
     color:var(--z500);letter-spacing:.6px}
-  .subbar .left i{width:6px;height:6px;border-radius:50%;background:#22c55e;display:block;animation:pulse 2s infinite}
+  .subbar .left i{width:6px;height:6px;border-radius:50%;background:var(--accent-green);display:block;animation:pulse 2s infinite}
   .subbar .right{display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--z600)}
   .subbar .right b{font-weight:700;color:var(--ink)}
   .subbar .right a{color:var(--z600);text-decoration:none;font-family:var(--mono);font-size:11px}
@@ -121,7 +138,7 @@
   .thumb img.ld{opacity:1}
   .thumb .noimg{position:absolute;inset:0;display:none;place-items:center;color:var(--z400);font-family:var(--mono);font-size:11px;letter-spacing:2px}
   .thumb.noimg .noimg{display:grid}
-  .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-family:var(--mono);
+  .dur{position:absolute;right:8px;bottom:8px;background:var(--dur-bg);color:#fff;font-family:var(--mono);
     font-size:11px;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
   .cbody{padding:12px 14px 14px}
   .cbody h3{font-size:13.5px;font-weight:600;line-height:1.5;letter-spacing:.1px;height:2.9em;
@@ -173,6 +190,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">跳过导航 → 主内容</a>
 <header id="hd">
   <div class="wrap bar">
     <a class="brand" href="index.html">
@@ -188,7 +206,7 @@
       <a href="channel.html" class="hide-sm">频道</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
-    <button class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
+    <button type="button" class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     </button>
   </div>
@@ -206,7 +224,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <section class="stage">
     <div class="playerbox" id="playerbox">
       <div class="missing" id="missing" hidden>视频未收录 · <a href="index.html">回首页</a> 或 <a href="javascript:randPlay()">随机看一个</a></div>
@@ -216,7 +234,7 @@
       <div class="vmeta" id="vMeta"></div>
       <p class="vdesc" id="vDesc"></p>
       <div class="vacts">
-        <button class="btn dark" id="btnRand">🎲 随机换一个</button>
+        <button type="button" class="btn dark" id="btnRand">🎲 随机换一个</button>
         <a class="btn ghost" id="lnkChan" href="channel.html">返回频道</a>
         <a class="btn ghost" href="index.html">回首页</a>
       </div>
@@ -245,7 +263,7 @@
   </div>
 </footer>
 
-<button id="toTop" aria-label="回到顶部">
+<button type="button" id="toTop" aria-label="回到顶部">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 15l7-7 7 7"/></svg>
 </button>
 
