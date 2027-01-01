@@ -11,6 +11,17 @@
 <link rel="dns-prefetch" href="https://i2.hdslb.com">
 <link rel="dns-prefetch" href="https://www.bilibili.com">
 <meta name="description" content="CYCU 视频频道 · 站内播放，精选B站高清视频、番剧与公开课">
+<meta property="og:title" content="正在播放 · CYCU 视频频道">
+<meta property="og:description" content="CYCU 视频频道 · 站内播放，精选B站高清视频、番剧与公开课">
+<meta property="og:type" content="video.movie">
+<meta property="og:url" content="https://cycu-video.traesite.cn/watch.html">
+<meta property="og:image" content="https://cycu-video.traesite.cn/favicon.svg">
+<meta property="og:site_name" content="CYCU 视频频道">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="正在播放 · CYCU 视频频道">
+<meta name="twitter:description" content="CYCU 视频频道 · 站内播放，精选B站高清视频、番剧与公开课">
+<meta name="theme-color" content="#18181b">
+<link rel="canonical" href="https://cycu-video.traesite.cn/watch.html">
 <title>正在播放 · CYCU 视频频道</title>
 <style>
   :root{
@@ -135,6 +146,8 @@
   .btn.dark:hover{background:var(--z700)}
   .btn.ghost{background:var(--glass);color:var(--z600);border-color:var(--stroke-strong)}
   .btn.ghost:hover{color:var(--ink);background:var(--z100)}
+  .kbd-hint{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .kbd-hint kbd{display:inline-block;padding:2px 7px;border-radius:5px;background:var(--z100);border:1px solid var(--stroke);font-family:var(--mono);font-size:10.5px;color:var(--z700)}
 
   .sec{margin:30px 0}
   .ad-card{display:flex;gap:28px;align-items:center;background:var(--glass);border:1px solid var(--stroke);
@@ -265,8 +278,16 @@
       <p class="vdesc" id="vDesc"></p>
       <div class="vacts">
         <button type="button" class="btn dark" id="btnRand">🎲 随机换一个</button>
+        <button type="button" class="btn ghost" id="btnCopy" title="复制视频链接">🔗 复制链接</button>
         <a class="btn ghost" id="lnkChan" href="channel.html">返回频道</a>
         <a class="btn ghost" href="index.html">回首页</a>
+      </div>
+      <div class="kbd-hint" id="kbdHint" hidden>
+        <span>💡 播放器快捷键：</span>
+        <kbd>空格</kbd> 播放/暂停 ·
+        <kbd>←</kbd><kbd>→</kbd> ±5秒 ·
+        <kbd>↑</kbd><kbd>↓</kbd> 音量 ·
+        <kbd>F</kbd> 全屏
       </div>
     </div>
   </section>
@@ -445,6 +466,25 @@ window.addEventListener("DOMContentLoaded", function(){
     })();
     $("lnkChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
     saveHist(v.b);
+    $("kbdHint").hidden = false;
+    /* 动态更新 Open Graph / Twitter 分享标签 */
+    (function(){
+      var desc = (window.DESC_MAP && window.DESC_MAP[v.b]) || "CYCU 视频频道 · 精选B站高清视频";
+      var img = v.p;
+      var url = "https://cycu-video.traesite.cn/watch.html?bvid=" + encodeURIComponent(v.b);
+      function setAttr(sel, attr, val){
+        var el = document.querySelector(sel);
+        if(el) el.setAttribute(attr, val);
+      }
+      setAttr("meta[property='og:title']", "content", v.t + " · CYCU 视频频道");
+      setAttr("meta[property='og:description']", "content", desc.slice(0,200));
+      setAttr("meta[property='og:image']", "content", img);
+      setAttr("meta[property='og:url']", "content", url);
+      setAttr("meta[name='twitter:title']", "content", v.t + " · CYCU 视频频道");
+      setAttr("meta[name='twitter:description']", "content", desc.slice(0,200));
+      var canon = document.querySelector("link[rel='canonical]");
+      if(canon) canon.setAttribute("href", url);
+    })();
   }
 
   if(v){
@@ -496,6 +536,30 @@ window.addEventListener("DOMContentLoaded", function(){
     if(V.length) location.href = "watch.html?bvid=" + V[(Math.random()*V.length)|0].b;
   };
   $("btnRand").onclick = randPlay;
+  /* 复制视频链接 */
+  var btnCopy = $("btnCopy");
+  if(btnCopy){
+    btnCopy.onclick = function(){
+      var url = location.href;
+      function fail(){
+        btnCopy.textContent = "复制失败";
+        setTimeout(function(){ btnCopy.textContent = "🔗 复制链接"; }, 1500);
+      }
+      function ok(){
+        btnCopy.textContent = "已复制!";
+        setTimeout(function(){ btnCopy.textContent = "🔗 复制链接"; }, 1500);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(ok).catch(fail);
+      }else{
+        try{
+          var ta = document.createElement("textarea");
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          document.execCommand("copy"); document.body.removeChild(ta); ok();
+        }catch(e){ fail(); }
+      }
+    };
+  }
 
   /* ---- 搜索跳转 ---- */
   $("q").addEventListener("keydown", function(e){
