@@ -40,6 +40,12 @@
       --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 18px 40px -16px rgba(0,0,0,.7);
       --dur-bg:rgba(0,0,0,.85);
     }
+    .nav a.on{color:#0a0a0b}
+    .pill.dark{color:#0a0a0b}
+    .btn.dark{color:#0a0a0b}
+    #toTop{color:#0a0a0b}
+    .mark{background:linear-gradient(140deg,var(--z800) 0%,var(--z700) 100%)}
+    .skip{color:#0a0a0b}
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -106,6 +112,12 @@
   .missing{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--z400);
     font-family:var(--mono);font-size:12px;letter-spacing:1.5px;padding:20px}
   .missing a{color:var(--z600)}
+  .player-loading{position:absolute;inset:0;display:grid;place-items:center;gap:14px;
+    background:var(--z900);color:var(--z500);font-family:var(--mono);font-size:12px;
+    letter-spacing:1.5px;z-index:5}
+  .spinner{width:32px;height:32px;border:3px solid var(--z300);border-top-color:var(--z600);
+    border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
   .vinfo{padding:18px 4px 6px}
   .vinfo h1{font-size:clamp(18px,2.3vw,26px);font-weight:800;letter-spacing:-.3px;line-height:1.35;margin-bottom:12px}
@@ -239,6 +251,10 @@
 <main class="wrap" id="main">
   <section class="stage">
     <div class="playerbox" id="playerbox">
+      <div class="player-loading" id="ploading" hidden>
+        <div class="spinner"></div>
+        <span>正在验证视频…</span>
+      </div>
       <div class="missing" id="missing" hidden>视频未收录 · <a href="index.html">回首页</a> 或 <a href="javascript:randPlay()">随机看一个</a></div>
     </div>
     <div class="vinfo">
@@ -378,11 +394,30 @@ window.addEventListener("DOMContentLoaded", function(){
   var v = null;
   for(var i=0;i<V.length;i++){ if(V[i].b === bvid){ v = V[i]; break; } }
 
-  var frame = document.createElement("iframe");
-  frame.setAttribute("allowfullscreen","");
-  frame.setAttribute("referrerpolicy","no-referrer");
-  frame.title = "CYCU 视频播放器";
-  if(v){
+  /* ---- 验证视频是否在 B 站有效 ---- */
+  function checkVideo(bv, cb){
+    var ctrl = new AbortController();
+    var tid = setTimeout(function(){ctrl.abort();}, 8000);
+    fetch("https://api.bilibili.com/x/web-interface/view?bvid=" + encodeURIComponent(bv), {
+      signal: ctrl.signal,
+      headers: {"Accept":"application/json"}
+    })
+    .then(function(r){return r.json();})
+    .then(function(j){
+      clearTimeout(tid);
+      cb(j && j.code === 0);
+    })
+    .catch(function(){
+      clearTimeout(tid);
+      cb(true); /* API 超时/失败时保守起见当作有效，仍展示播放器 */
+    });
+  }
+
+  function renderVideo(v){
+    var frame = document.createElement("iframe");
+    frame.setAttribute("allowfullscreen","");
+    frame.setAttribute("referrerpolicy","no-referrer");
+    frame.title = "CYCU 视频播放器";
     frame.src = "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(v.b) +
       "&autoplay=0&danmaku=1";
     $("playerbox").appendChild(frame);
@@ -426,6 +461,20 @@ window.addEventListener("DOMContentLoaded", function(){
     })();
     $("lnkChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
     saveHist(v.b);
+  }
+
+  if(v){
+    $("ploading").hidden = false;
+    checkVideo(v.b, function(ok){
+      $("ploading").hidden = true;
+      if(ok){
+        renderVideo(v);
+      }else{
+        $("missing").hidden = false;
+        $("vTitle").textContent = "该视频已失效";
+        $("vDesc").textContent = "此视频在 B 站已下架，无法播放。试试随机播放或回首页浏览。";
+      }
+    });
   }else{
     $("missing").hidden = false;
     $("vTitle").textContent = "未找到该视频";
