@@ -161,6 +161,15 @@
   .sec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .relrow{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 14px;margin-bottom:18px;scrollbar-width:thin}
+  .relrow::-webkit-scrollbar{height:6px}
+  .relrow::-webkit-scrollbar-thumb{background:var(--z300);border-radius:999px}
+  .relrow .card{flex:none;width:230px}
+  .relrow .card .cbody{padding:10px 12px 12px}
+  .relrow .cbody h3{font-size:12.5px}
+  .rowsec-head{margin:6px 0 12px}
+  .newtag{position:absolute;left:8px;bottom:8px;background:var(--accent-green);color:#0a0a0b;
+    font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:1px}
   .card{display:block;text-decoration:none;color:inherit;background:var(--glass);border:1px solid var(--stroke);
     border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow);transition:.25s;
     content-visibility:auto;contain-intrinsic-size:auto 260px}
@@ -294,6 +303,10 @@
       <h2 id="secTitle">全部视频</h2>
       <span class="note" id="secCount" aria-live="polite"></span>
     </div>
+    <div class="sec-head rowsec-head" id="chanRecentHead" hidden>
+      <h2><span class="sub">NEW</span>本频道最新入库</h2>
+      <span class="note" id="chanRecentNote"></span>
+    </div>
     <div class="relrow" id="chanRecentRow" hidden></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" aria-live="polite" hidden>没有匹配的视频，换个关键词试试</div>
@@ -391,6 +404,18 @@ window.addEventListener("DOMContentLoaded", function(){
     return String(s||"").replace(/[&<>"]/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
     });
+  }
+  function fmtDate(ts){
+    ts = +ts || 0;
+    if(!ts) return "";
+    var d = new Date(ts * 1000);
+    var now = new Date();
+    var diff = (now.getTime() - d.getTime()) / 3600000;
+    if(diff < 1) return "今天";
+    if(diff < 24) return Math.floor(diff) + "小时前";
+    if(diff < 168) return Math.floor(diff / 24) + "天前";
+    if(d.getFullYear() === now.getFullYear()) return (d.getMonth()+1) + "月" + d.getDate() + "日";
+    return d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
   }
 
   if(D.updated){
@@ -509,11 +534,38 @@ window.addEventListener("DOMContentLoaded", function(){
   }
 
   var list = [], shown = 0;
+  function renderChanRecent(){
+    if(st.q){ $("chanRecentHead").hidden = true; $("chanRecentRow").hidden = true; return; }
+    var recent = V.filter(function(x){
+      if(!x.pd) return false;
+      if(st.grp !== "all" && x.grp !== st.grp) return false;
+      if(st.tn !== "all" && x.n !== st.tn) return false;
+      return true;
+    }).sort(function(a,b){ return b.pd - a.pd; }).slice(0,12);
+    if(recent.length < 4){ $("chanRecentHead").hidden = true; $("chanRecentRow").hidden = true; return; }
+    $("chanRecentHead").hidden = false;
+    $("chanRecentRow").hidden = false;
+    $("chanRecentNote").textContent = "最新入库 " + recent.length + " 条";
+    $("chanRecentRow").innerHTML = recent.map(function(x){
+      var pd = fmtDate(x.pd);
+      return '<a class="card" href="watch.html?bvid=' + esc(x.b) + '">' +
+        '<div class="thumb"><img src="' + esc(x.p) + '" alt="' + esc(x.t) + '" loading="lazy" decoding="async" ' +
+        'onload="this.classList.add(\'ld\')" ' +
+        'onerror="this.parentNode.classList.add(\'noimg\')">' +
+        '<span class="noimg">CYCU</span><span class="dur">' + dur(x.du) + '</span>' +
+        (pd ? '<span class="newtag">' + pd + '</span>' : '') + '</div>' +
+        '<div class="cbody"><h3>' + esc(x.t) + '</h3>' +
+        '<div class="cmeta"><span class="tn">' + esc(x.n) + '</span><span class="ow">' + esc(x.o) + '</span></div>' +
+        '<div class="cstat"><span>' + fmt(x.w) + ' 播放</span><span>' + fmt(x.d) + ' 弹幕</span></div>' +
+        '</div></a>';
+    }).join("");
+  }
   function reset(){
     list = filtered();
     shown = 0;
     $("grid").innerHTML = "";
     $("empty").hidden = list.length > 0;
+    renderChanRecent();
     var title = st.grp === "all" ? "全部视频" : st.grp;
     if(st.tn !== "all") title += " · " + st.tn;
     if(st.q) title = "搜索：" + st.q;

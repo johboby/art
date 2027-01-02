@@ -25,6 +25,7 @@ fi
 SRC="$(mktemp -d "${TMPDIR:-/tmp}/trae-deploy.XXXXXX")"
 mkdir -p "$SRC/public"
 cp -r public/* "$SRC/public/"
+echo '{}' > "$SRC/execution-config.json"
 
 # 3. 定位最新版部署 CLI（插件随版本升级换目录）
 CLI="$(ls -d /data/user/plugins/trae-remote-official/deployment/*/skills/deployment/scripts/trae-deploy 2>/dev/null | sort -V | tail -1)"
@@ -33,12 +34,13 @@ if [ -z "$CLI" ]; then
   exit 1
 fi
 
-# 4. 重新部署
-OUT="$("$CLI" deployments create --site-id 37s86r34m6t1duf6m43 \
-  --source-dir "$SRC" --type static-web --app-tags 167,101 2>/dev/null)"
+# 4. 重新部署（CLI 无执行位，统一用 sh 调用）
+OUT="$(sh "$CLI" deployments create --site-id 37s86r34m6t1duf6m43 \
+  --source-dir "$SRC" --type static-web --app-tags 167,101 \
+  --execution-config "$SRC/execution-config.json" 2>/dev/null)"
 DEP_ID="$(echo "$OUT" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("data",{}).get("deployment_id",""))' 2>/dev/null)"
 if [ -n "$DEP_ID" ]; then
-  "$CLI" deployments wait --deployment-id "$DEP_ID" >> "$LOG" 2>&1
+  sh "$CLI" deployments wait --deployment-id "$DEP_ID" >> "$LOG" 2>&1
   echo "[cron] 部署完成 deployment_id=$DEP_ID" >> "$LOG"
 else
   echo "[cron] 部署创建失败：$OUT" >> "$LOG"
