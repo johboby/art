@@ -106,6 +106,14 @@ function main() {
   let desc = loadDescs();
   const before = data.videos.length;
 
+  // 0. 格式健全性检查：字段名错误（如抓取脚本改版）会导致 v.b 全为 undefined，
+  //    进而去重误删全部数据。缺 b 字段超过 5% 直接中止。
+  const missingB = data.videos.filter((v) => !v || typeof v.b !== "string").length;
+  if (before > 0 && missingB / before > 0.05) {
+    console.error(`❌ 中止：${missingB}/${before} 条视频缺少有效 b 字段（数据格式异常，疑似上游抓取脚本输出格式变更）`);
+    process.exit(1);
+  }
+
   const report = {
     startedAt: new Date().toISOString(),
     before: before,
@@ -131,6 +139,10 @@ function main() {
   }
   data.videos = deduped;
   console.log(`① 去重: 移除 ${report.removed.duplicates.length} 个重复 BVID`);
+  if (before > 100 && report.removed.duplicates.length / before > 0.5) {
+    console.error("❌ 中止：重复率超过 50%，疑似数据键值异常，不写入任何文件");
+    process.exit(1);
+  }
 
   // 2. 校验 BVID 格式
   const validVideos = [];
@@ -182,6 +194,12 @@ function main() {
   data.updated = new Date().toISOString();
   report.after = kept.length;
   report.finishedAt = new Date().toISOString();
+
+  // 5.5 总量保护：优化后不足原数据一半视为异常，拒绝写入
+  if (before > 100 && kept.length < before * 0.5) {
+    console.error(`❌ 中止：优化后仅剩 ${kept.length}/${before} 条（<50%），拒绝写入`);
+    process.exit(1);
+  }
 
   // 6. 写入
   if (opts.dryRun) {

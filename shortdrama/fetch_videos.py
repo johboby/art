@@ -567,14 +567,27 @@ def main():
     final.sort(key=lambda x: (0 if x["tname"] in SPECIAL_TNAMES else 1, -x["view"]))
     final = final[:KEEP]
 
+    # 转换为前端紧凑格式（b/t/p/o/n/w/l/d/du/pd），并同步生成 desc.js
+    compact = [{
+        "b": v["bvid"], "t": v["title"], "p": v["pic"], "o": v["owner"],
+        "n": v["tname"], "w": v["view"], "l": v["like"], "d": v["danmaku"],
+        "du": v["duration"], "pd": v["pubdate"],
+    } for v in final]
+    desc_map = {v["bvid"]: v["desc"] for v in final if v.get("desc")}
+
     data = {
         "updated": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
-        "count": len(final),
-        "videos": final,
+        "count": len(compact),
+        "videos": compact,
     }
     OUT.write_text("window.SITE_DATA = " +
                    json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
+    DESC_OUT = OUT.parent / "desc.js"
+    DESC_OUT.write_text("window.DESC_MAP = " +
+                        json.dumps(desc_map, ensure_ascii=False, separators=(",", ":")) + ";\n",
+                        encoding="utf-8")
+    print(f"[done] desc.js {len(desc_map)} 条")
 
     from collections import Counter
     c = Counter(group_of(v["tname"]) for v in final)
