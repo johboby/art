@@ -1,0 +1,13 @@
+{
+  "name": "片羽视频 · 吉光片羽，精选好片",
+  "short_name": "片羽视频",
+  "description": "精选B站高清视频、番剧与公开课，站内播放，每周更新",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#18181b",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://player.bilibili.com" crossorigin>
@@ -167,6 +168,12 @@
   .sec-head h2{font-size:20px;font-weight:800;letter-spacing:-.3px}
   .sec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
 
+  .skelcard{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);overflow:hidden}
+  .skelcard .sk1{aspect-ratio:16/10;background:linear-gradient(90deg,var(--z100) 25%,var(--z200) 37%,var(--z100) 63%);background-size:400% 100%;animation:shim 1.4s ease infinite}
+  .skelcard .sk2,.skelcard .sk3{height:12px;margin:12px 14px;border-radius:6px;background:linear-gradient(90deg,var(--z100) 25%,var(--z200) 37%,var(--z100) 63%);background-size:400% 100%;animation:shim 1.4s ease infinite}
+  .skelcard .sk3{width:55%;height:10px;margin-top:0}
+  @keyframes shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  @media (prefers-reduced-motion:reduce){.skelcard .sk1,.skelcard .sk2,.skelcard .sk3{animation:none}}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
   .relrow{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 14px;margin-bottom:18px;scrollbar-width:thin}
   .relrow::-webkit-scrollbar{height:6px}
@@ -322,7 +329,7 @@
       <span class="note" id="chanRecentNote"></span>
     </div>
     <div class="relrow" id="chanRecentRow" hidden></div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div></div>
     <div class="empty" id="empty" aria-live="polite" hidden>没有匹配的视频，换个关键词试试</div>
     <div class="morewrap"><button type="button" class="btn-more" id="moreBtn" hidden>加载更多</button></div>
     <div class="endnote" id="endNote" hidden>— 已全部加载 —</div>

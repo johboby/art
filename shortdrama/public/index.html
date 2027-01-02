@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://player.bilibili.com" crossorigin>
@@ -115,7 +116,7 @@
   .suggest .sg-h{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--z500);padding:6px 10px 4px}
   .suggest a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
     text-decoration:none;color:var(--ink);font-size:13px;transition:.15s}
-  .suggest a:hover{background:var(--z100)}
+  .suggest a:hover,.suggest a.hl{background:var(--z100)}
   .suggest a b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .suggest a em{font-style:normal;margin-left:auto;flex:none;font-family:var(--mono);font-size:10.5px;color:var(--z500)}
   .suggest .hot{font-family:var(--mono);font-size:10px;font-weight:700;color:#fff;background:var(--z400);
@@ -283,6 +284,24 @@
   .cmeta .ow:hover{color:var(--ink);text-decoration:underline}
 
   .rowsec{margin:26px 0}
+  .skelcard{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);overflow:hidden}
+  .skelcard .sk1{aspect-ratio:16/10;background:linear-gradient(90deg,var(--z100) 25%,var(--z200) 37%,var(--z100) 63%);background-size:400% 100%;animation:shim 1.4s ease infinite}
+  .skelcard .sk2,.skelcard .sk3{height:12px;margin:12px 14px;border-radius:6px;
+    background:linear-gradient(90deg,var(--z100) 25%,var(--z200) 37%,var(--z100) 63%);background-size:400% 100%;animation:shim 1.4s ease infinite}
+  .skelcard .sk3{width:55%;height:10px;margin-top:0}
+  @keyframes shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  @media (prefers-reduced-motion:reduce){.skelcard .sk1,.skelcard .sk2,.skelcard .sk3{animation:none}}
+
+  .uprow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:thin}
+  .uprow::-webkit-scrollbar{height:6px}
+  .uprow::-webkit-scrollbar-thumb{background:var(--z300);border-radius:999px}
+  .upchip{flex:none;width:150px;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);
+    padding:14px;text-decoration:none;color:inherit;transition:.2s;box-shadow:var(--shadow);text-align:center}
+  .upchip:hover{transform:translateY(-2px);border-color:var(--stroke-strong)}
+  .upchip .uav{width:44px;height:44px;border-radius:14px;margin:0 auto 8px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--solid),var(--z500));color:var(--on-solid);font-weight:800;font-size:16px}
+  .upchip b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .upchip span{font-family:var(--mono);font-size:10px;color:var(--z500)}
   .rowsec-head{margin:26px 0 12px}
   .rowsec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
   .gridrow{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:thin}
@@ -461,6 +480,11 @@
 
   <nav class="channels" id="chips" aria-label="频道导航"></nav>
 
+  <section class="sec" id="upSec" hidden>
+    <div class="sec-head"><h2><span class="sub">CREATORS</span>热门 UP 主</h2><span class="note">按总播放排序 · 点击查看主页</span></div>
+    <div class="uprow" id="upRow"></div>
+  </section>
+
   <div class="tabs" id="tnTabs"></div>
 
   <section class="sec">
@@ -468,7 +492,7 @@
       <h2 id="secTitle">全部视频</h2>
       <span class="note" id="secCount" aria-live="polite"></span>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div><div class="skelcard"><div class="sk1"></div><div class="sk2"></div><div class="sk3"></div></div></div>
     <div class="empty" id="empty" aria-live="polite" hidden>没有匹配的视频，换个关键词试试</div>
     <div class="morewrap"><button type="button" class="btn-more" id="moreBtn" hidden>加载更多</button></div>
     <div class="endnote" id="endNote" hidden>— 已全部加载 —</div>
@@ -803,6 +827,32 @@ window.addEventListener("DOMContentLoaded", function(){
     });
   })();
 
+  /* ---- 热门 UP 主 ---- */
+  (function(){
+    var ups = {};
+    V.forEach(function(v){
+      if(!v.o) return;
+      if(!ups[v.o]) ups[v.o] = {n:v.o, w:0, c:0};
+      ups[v.o].w += v.w||0; ups[v.o].c++;
+    });
+    var arr = Object.keys(ups).map(function(k){ return ups[k]; })
+      .filter(function(u){ return u.c >= 2; })
+      .sort(function(a,b){ return b.w - a.w; });
+    if(arr.length < 12){
+      arr = arr.concat(Object.keys(ups).map(function(k){ return ups[k]; })
+        .filter(function(u){ return u.c === 1 && arr.indexOf(u) < 0; })
+        .sort(function(a,b){ return b.w - a.w; }));
+    }
+    arr = arr.slice(0, 12);
+    if(!arr.length) return;
+    $("upSec").hidden = false;
+    $("upRow").innerHTML = arr.map(function(u){
+      return '<a class="upchip" href="creator.html?name=' + encodeURIComponent(u.n) + '">' +
+        '<span class="uav">' + esc(u.n.slice(0,1)) + '</span>' +
+        '<b>' + esc(u.n) + '</b><span>' + u.c + ' 作品 · ' + fmt(u.w) + '</span></a>';
+    }).join("");
+  })();
+
   /* ---- 搜索联想 / 热搜 ---- */
   (function(){
     var box = $("suggest"), inp = $("q");
@@ -827,8 +877,13 @@ window.addEventListener("DOMContentLoaded", function(){
           '<em>' + esc(v.n) + '</em></a>';
       }).join("");
     }
-    function show(html){ box.innerHTML = html; box.classList.add("open"); }
-    function hide(){ box.classList.remove("open"); }
+    var hl = -1;
+    function show(html){ box.innerHTML = html; box.classList.add("open"); hl = -1; }
+    function hide(){ box.classList.remove("open"); hl = -1; }
+    function paintHl(items){
+      for(var i = 0; i < items.length; i++) items[i].className = i === hl ? "hl" : "";
+      if(items[hl]) items[hl].scrollIntoView({block:"nearest"});
+    }
     inp.addEventListener("focus", function(){
       var val = inp.value.trim();
       show(val ? sgHTML(val) : hotHTML());
@@ -843,7 +898,11 @@ window.addEventListener("DOMContentLoaded", function(){
       if(!box.contains(e.target) && e.target !== inp) hide();
     });
     inp.addEventListener("keydown", function(e){
-      if(e.key === "Escape") hide();
+      var items = box.querySelectorAll("a");
+      if(e.key === "ArrowDown" && items.length){ e.preventDefault(); hl = (hl + 1) % items.length; paintHl(items); }
+      else if(e.key === "ArrowUp" && items.length){ e.preventDefault(); hl = (hl - 1 + items.length) % items.length; paintHl(items); }
+      else if(e.key === "Enter" && hl >= 0 && items[hl]){ e.preventDefault(); e.stopImmediatePropagation(); location.href = items[hl].getAttribute("href"); }
+      else if(e.key === "Escape") hide();
     });
   })();
 
