@@ -255,6 +255,24 @@
     text-decoration:none;letter-spacing:.5px}
   .hist .viewall:hover{color:var(--ink);text-decoration:underline}
 
+  .daily{display:flex;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-lg);
+    overflow:hidden;box-shadow:var(--shadow);margin:24px 0;text-decoration:none;color:inherit;transition:.25s}
+  .daily:hover{box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
+  .daily .dimg{flex:none;width:44%;position:relative;background:linear-gradient(135deg,var(--z200),var(--z100))}
+  .daily .dimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .daily .dinfo{flex:1;min-width:0;padding:26px 30px;display:flex;flex-direction:column;justify-content:center}
+  .daily .dk{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;color:var(--z500);margin-bottom:12px}
+  .daily .dt{font-size:clamp(16px,2vw,22px);font-weight:800;line-height:1.4;letter-spacing:-.3px;
+    margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .daily .dm{font-family:var(--mono);font-size:11.5px;color:var(--z500);display:flex;gap:14px;flex-wrap:wrap}
+  .daily .dbtn{margin-top:18px;align-self:flex-start;background:var(--z900);color:#fff;border-radius:999px;
+    padding:9px 22px;font-size:13px;font-weight:600;transition:.2s}
+  .daily:hover .dbtn{opacity:.85}
+  @media(max-width:720px){.daily{flex-direction:column}.daily .dimg{width:100%;aspect-ratio:16/9}}
+
+  .cmeta .ow{cursor:pointer}
+  .cmeta .ow:hover{color:var(--ink);text-decoration:underline}
+
   .rowsec{margin:26px 0}
   .rowsec-head{margin:26px 0 12px}
   .rowsec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
@@ -357,6 +375,7 @@
     <nav class="nav">
       <a href="index.html" class="on">首页</a>
       <a href="channel.html" class="hide-sm">频道</a>
+      <a href="me.html" class="hide-sm">我的</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
     <button type="button" class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
@@ -390,6 +409,14 @@
   </section>
 
   <section class="statbar" id="statbar"></section>
+
+  <a class="daily" id="daily" href="#" hidden aria-label="每日一选"></a>
+
+  <section class="sec hist" id="favSec" hidden>
+    <div class="sec-head"><h2><span class="sub">FAVORITES</span>我的收藏</h2>
+      <a class="viewall" href="me.html">管理收藏 →</a></div>
+    <div class="row" id="favRow"></div>
+  </section>
 
   <section class="sec hist" id="histSec" hidden>
     <div class="sec-head"><h2><span class="sub">HISTORY</span>继续观看</h2>
@@ -676,7 +703,7 @@ window.addEventListener("DOMContentLoaded", function(){
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
       '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
-      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow" data-up="' + esc(v.o) + '">' + esc(v.o) + '</span></div>' +
       '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span>' +
       (pd ? '<span style="opacity:.55">' + pd + '</span>' : '') + '</div>' +
       '</div></a>';
@@ -729,7 +756,7 @@ window.addEventListener("DOMContentLoaded", function(){
         '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span>' +
         (pd && pd !== "今天" ? '<span class="newtag">' + pd + '</span>' : '') + '</div>' +
         '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
-        '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+        '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow" data-up="' + esc(v.o) + '">' + esc(v.o) + '</span></div>' +
         '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
         '</div></a>';
     }).join("");
@@ -854,6 +881,48 @@ window.addEventListener("DOMContentLoaded", function(){
       };
     }
   }
+
+  /* ---- 每日一选（按日期确定性选取） ---- */
+  (function(){
+    if(!V.length) return;
+    var now = new Date();
+    var seed = now.getFullYear() * 10000 + (now.getMonth()+1) * 100 + now.getDate();
+    var pool = V.slice().sort(function(a,b){ return b.w - a.w; }).slice(0, 200);
+    var v = pool[seed % pool.length];
+    var el = $("daily");
+    el.hidden = false;
+    el.href = "watch.html?bvid=" + encodeURIComponent(v.b);
+    el.innerHTML =
+      '<span class="dimg"><img src="' + esc(v.full || v.p) + '" alt="' + esc(v.t) + '" decoding="async" fetchpriority="high"></span>' +
+      '<span class="dinfo"><span class="dk">TODAY · 每日一选 · ' + esc(v.n) + '</span>' +
+      '<span class="dt">' + esc(v.t) + '</span>' +
+      '<span class="dm"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.l) + ' 点赞</span><span>UP · ' + esc(v.o) + '</span></span>' +
+      '<span class="dbtn">立即观看 →</span></span>';
+  })();
+
+  /* ---- 我的收藏 ---- */
+  (function(){
+    var fav = [];
+    try{ fav = JSON.parse(localStorage.getItem("cycu_fav") || "[]"); }catch(e){}
+    if(!fav.length) return;
+    var map = {};
+    V.forEach(function(v){ map[v.b] = v; });
+    var items = fav.map(function(b){ return map[b]; }).filter(Boolean).slice(0, 12);
+    if(items.length){
+      $("favSec").hidden = false;
+      $("favRow").innerHTML = items.map(cardHTML).join("");
+    }
+  })();
+
+  /* ---- UP 主直达（点击卡片上的 UP 名） ---- */
+  $("main").addEventListener("click", function(e){
+    var ow = e.target.closest(".ow[data-up]");
+    if(ow){
+      e.preventDefault();
+      e.stopPropagation();
+      location.href = "creator.html?name=" + encodeURIComponent(ow.dataset.up);
+    }
+  });
 
   /* ---- 随机播放 ---- */
   window.randPlay = function(){

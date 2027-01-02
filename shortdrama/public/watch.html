@@ -195,7 +195,8 @@
   .cmeta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
   .cmeta .tn{flex:none;font-family:var(--mono);font-size:10px;color:var(--z600);background:var(--z100);
     border:1px solid var(--stroke);padding:1px 8px;border-radius:999px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cmeta .ow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmeta .ow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .cmeta .ow:hover{color:var(--ink);text-decoration:underline}
   .cstat{display:flex;gap:12px;font-family:var(--mono);font-size:10.5px;color:var(--z400)}
 
   footer{margin-top:44px;border-top:1px solid var(--stroke);background:var(--glass)}
@@ -253,6 +254,7 @@
     <nav class="nav">
       <a href="index.html">首页</a>
       <a href="channel.html" class="hide-sm">频道</a>
+      <a href="me.html" class="hide-sm">我的</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
     <button type="button" class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
@@ -291,6 +293,7 @@
         <button type="button" class="btn dark" id="btnNext" hidden>▶ 播放下一个</button>
         <button type="button" class="btn dark" id="btnRand">🎲 随机换一个</button>
         <button type="button" class="btn ghost" id="btnCopy" title="复制视频链接">🔗 复制链接</button>
+        <button type="button" class="btn ghost" id="btnFav" title="收藏到本机">♡ 收藏</button>
         <a class="btn ghost" id="lnkChan" href="channel.html">返回频道</a>
         <a class="btn ghost" href="index.html">回首页</a>
       </div>
@@ -422,10 +425,19 @@ window.addEventListener("DOMContentLoaded", function(){
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
       '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
-      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow" data-up="' + esc(v.o) + '">' + esc(v.o) + '</span></div>' +
       '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
       '</div></a>';
   }
+  /* ---- UP 主直达 ---- */
+  $("main").addEventListener("click", function(e){
+    var ow = e.target.closest(".ow[data-up]");
+    if(ow){
+      e.preventDefault();
+      e.stopPropagation();
+      location.href = "creator.html?name=" + encodeURIComponent(ow.dataset.up);
+    }
+  });
 
   /* ---- 定位视频 ---- */
   var bvid = new URLSearchParams(location.search).get("bvid") || "";
@@ -445,7 +457,7 @@ window.addEventListener("DOMContentLoaded", function(){
     $("vTitle").textContent = v.t;
     $("vMeta").innerHTML =
       '<span class="pill dark">' + esc(v.n) + '</span>' +
-      '<span class="pill">' + esc(v.o) + '</span>' +
+      '<a class="pill" style="text-decoration:none" href="creator.html?name=' + encodeURIComponent(v.o) + '" title="查看 UP 主主页">UP · ' + esc(v.o) + '</a>' +
       '<span class="pill">' + fmt(v.w) + ' 播放</span>' +
       '<span class="pill">' + fmt(v.d) + ' 弹幕</span>' +
       '<span class="pill">' + fmt(v.l) + ' 点赞</span>' +
@@ -483,6 +495,7 @@ window.addEventListener("DOMContentLoaded", function(){
     $("cbChan").textContent = v.n;
     $("cbChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
     saveHist(v.b);
+    syncFav();
     $("kbdHint").hidden = false;
     /* 动态更新 Open Graph / Twitter 分享标签 */
     (function(){
@@ -499,10 +512,28 @@ window.addEventListener("DOMContentLoaded", function(){
       setAttr("meta[property='og:url']", "content", url);
       setAttr("meta[name='twitter:title']", "content", v.t + " · 片羽视频");
       setAttr("meta[name='twitter:description']", "content", desc.slice(0,200));
-      var canon = document.querySelector("link[rel='canonical]");
+      var canon = document.querySelector("link[rel='canonical']");
       if(canon) canon.setAttribute("href", url);
     })();
   }
+
+  /* ---- 收藏（本机 localStorage） ---- */
+  var btnFav = $("btnFav");
+  function getFav(){ try{ return JSON.parse(localStorage.getItem("cycu_fav") || "[]"); }catch(e){ return []; } }
+  function syncFav(){
+    var on = getFav().indexOf(bvid) >= 0;
+    btnFav.textContent = on ? "♥ 已收藏" : "♡ 收藏";
+    btnFav.style.borderColor = on ? "#ef4444" : "";
+    btnFav.style.color = on ? "#ef4444" : "";
+  }
+  btnFav.onclick = function(){
+    var f = getFav();
+    var i = f.indexOf(bvid);
+    if(i >= 0) f.splice(i, 1); else f.unshift(bvid);
+    f = f.slice(0, 100);
+    try{ localStorage.setItem("cycu_fav", JSON.stringify(f)); }catch(e){}
+    syncFav();
+  };
 
   if(v){
     $("ploading").hidden = false;

@@ -187,7 +187,8 @@
   .cmeta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
   .cmeta .tn{flex:none;font-family:var(--mono);font-size:10px;color:var(--z600);background:var(--z100);
     border:1px solid var(--stroke);padding:1px 8px;border-radius:999px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cmeta .ow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmeta .ow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .cmeta .ow:hover{color:var(--ink);text-decoration:underline}
   .cstat{display:flex;gap:12px;font-family:var(--mono);font-size:10.5px;color:var(--z400)}
 
   .morewrap{display:flex;justify-content:center;padding:26px 0 6px}
@@ -267,6 +268,7 @@
     <nav class="nav">
       <a href="index.html">首页</a>
       <a href="channel.html" class="on hide-sm">频道</a>
+      <a href="me.html" class="hide-sm">我的</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
     <button type="button" class="mbtn" id="mbtn" aria-label="打开搜索" aria-expanded="false">
@@ -528,7 +530,7 @@ window.addEventListener("DOMContentLoaded", function(){
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
       '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
-      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow" data-up="' + esc(v.o) + '">' + esc(v.o) + '</span></div>' +
       '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
       '</div></a>';
   }
@@ -555,7 +557,7 @@ window.addEventListener("DOMContentLoaded", function(){
         '<span class="noimg">片羽</span><span class="dur">' + dur(x.du) + '</span>' +
         (pd ? '<span class="newtag">' + pd + '</span>' : '') + '</div>' +
         '<div class="cbody"><h3>' + esc(x.t) + '</h3>' +
-        '<div class="cmeta"><span class="tn">' + esc(x.n) + '</span><span class="ow">' + esc(x.o) + '</span></div>' +
+        '<div class="cmeta"><span class="tn">' + esc(x.n) + '</span><span class="ow" data-up="' + esc(x.o) + '">' + esc(x.o) + '</span></div>' +
         '<div class="cstat"><span>' + fmt(x.w) + ' 播放</span><span>' + fmt(x.d) + ' 弹幕</span></div>' +
         '</div></a>';
     }).join("");
@@ -601,6 +603,16 @@ window.addEventListener("DOMContentLoaded", function(){
     });
     io.observe($("moreBtn"));
   }
+
+  /* ---- UP 主直达 ---- */
+  $("main").addEventListener("click", function(e){
+    var ow = e.target.closest(".ow[data-up]");
+    if(ow){
+      e.preventDefault();
+      e.stopPropagation();
+      location.href = "creator.html?name=" + encodeURIComponent(ow.dataset.up);
+    }
+  });
 
   /* ---- 搜索 ---- */
   var qTimer = null;

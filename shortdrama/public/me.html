@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="dns-prefetch" href="https://i0.hdslb.com">
+<link rel="dns-prefetch" href="https://i1.hdslb.com">
+<link rel="dns-prefetch" href="https://i2.hdslb.com">
+<meta name="description" content="片羽视频 · 我的空间：收藏与观看历史，数据仅保存在本机浏览器">
+<meta property="og:title" content="我的 · 片羽视频">
+<meta property="og:description" content="片羽视频 · 收藏与观看历史，数据仅保存在本机浏览器">
+<meta property="og:site_name" content="片羽视频">
+<meta name="theme-color" content="#18181b">
+<title>我的 · 片羽视频</title>
+<style>
+  :root{
+    --z50:#fafafa; --z100:#f4f4f5; --z200:#e4e4e7; --z300:#d4d4d8;
+    --z400:#a1a1aa; --z500:#71717a; --z600:#52525b; --z700:#3f3f46;
+    --z800:#27272a; --z900:#18181b;
+    --ink:#18181b; --muted:#71717a; --bg:#f4f4f5;
+    --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.82);
+    --stroke:rgba(0,0,0,.08); --stroke-strong:rgba(0,0,0,.14);
+    --shadow:0 1px 2px rgba(24,24,27,.04),0 12px 30px -18px rgba(24,24,27,.22);
+    --shadow-lift:0 2px 4px rgba(24,24,27,.06),0 18px 40px -16px rgba(24,24,27,.30);
+    --accent-green:#22c55e; --accent-red:#ef4444;
+    --dur-bg:rgba(0,0,0,.72);
+    --r-sm:8px; --r-md:14px; --r-lg:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono","JetBrains Mono","Fira Code",Consolas,ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root{
+      --z50:#0a0a0b; --z100:#141416; --z200:#1c1c1f; --z300:#26262a;
+      --z400:#3a3a40; --z500:#52525b; --z600:#6b6b75;
+      --z700:#8a8a95; --z800:#a0a0aa; --z900:#ffffff;
+      --ink:#fafafa; --muted:#a0a0aa; --bg:#0a0a0b;
+      --glass:rgba(255,255,255,.06); --glass-strong:rgba(255,255,255,.10);
+      --stroke:rgba(255,255,255,.10); --stroke-strong:rgba(255,255,255,.18);
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -18px rgba(0,0,0,.6);
+      --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 18px 40px -16px rgba(0,0,0,.7);
+      --dur-bg:rgba(0,0,0,.85);
+    }
+    .nav a.on{color:#0a0a0b!important}
+    #toTop{color:#0a0a0b!important}
+    .mark{background:linear-gradient(140deg,var(--z800) 0%,var(--z700) 100%)!important}
+    .skip{color:#0a0a0b!important}
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  [hidden]{display:none!important}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+  a{color:inherit}
+  .skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--z900);color:#fff;padding:10px 16px;border-radius:0 0 8px 0;font-size:13px;font-weight:600;text-decoration:none;transition:left .2s}
+  .skip:focus{left:0}
+  header{position:sticky;top:0;z-index:50;background:var(--glass-strong);
+    backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px);
+    border-bottom:1px solid var(--stroke);transition:box-shadow .3s}
+  header.scrolled{box-shadow:0 10px 34px -20px rgba(24,24,27,.30)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;flex:none}
+  .mark{width:38px;height:38px;border-radius:11px;position:relative;overflow:hidden;flex:none;
+    background:linear-gradient(140deg,var(--z900) 0%,var(--z600) 100%);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;
+    font-family:var(--mono);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px -6px rgba(24,24,27,.5)}
+  .brand .bt{display:flex;flex-direction:column;line-height:1.15}
+  .brand .bt b{font-size:15px;font-weight:800;letter-spacing:.3px}
+  .brand .bt span{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:1.6px;margin-top:2px}
+  .nav{display:flex;align-items:center;gap:2px;background:var(--z100);border:1px solid var(--stroke);
+    border-radius:12px;padding:3px;flex:none;margin-left:auto}
+  .nav a{font-size:13px;color:var(--z600);text-decoration:none;font-weight:600;padding:7px 14px;
+    border-radius:9px;transition:.18s;white-space:nowrap}
+  .nav a:hover{color:var(--ink)}
+  .nav a.on{background:var(--z900);color:#fff;box-shadow:0 2px 6px -2px rgba(24,24,27,.5)}
+  @media(max-width:900px){.brand .bt span{display:none}}
+  @media(max-width:560px){.nav .hide-sm{display:none}}
+
+  .crumb{font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:1.5px;margin:20px 0 0}
+  .crumb a{color:var(--z500);text-decoration:none}
+  .crumb a:hover{color:var(--ink);text-decoration:underline}
+  .mhead{padding:10px 0 4px}
+  .mhead h1{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.4px}
+  .mhead p{font-size:13px;color:var(--muted);margin-top:4px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .statcard{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-md);
+    padding:10px 16px;box-shadow:var(--shadow)}
+  .statcard b{display:block;font-size:18px;font-weight:800;letter-spacing:-.4px;font-family:var(--mono)}
+  .statcard span{font-size:11px;color:var(--muted)}
+
+  .sec{margin:28px 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .sec-head h2{font-size:20px;font-weight:800;letter-spacing:-.3px}
+  .sec-head .sub{font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:1.5px;margin-right:10px}
+  .sec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500);margin-right:12px}
+  .btn-clear{font:inherit;font-size:12px;color:var(--z600);background:var(--glass);
+    border:1px solid var(--stroke-strong);border-radius:999px;padding:6px 14px;cursor:pointer;transition:.2s;flex:none}
+  .btn-clear:hover{color:var(--accent-red);border-color:var(--accent-red)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{position:relative;display:block;text-decoration:none;color:inherit;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow);transition:.25s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);border-color:var(--stroke-strong)}
+  .thumb{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--z200),var(--z100));overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
+  .thumb img.ld{opacity:1}
+  .thumb .noimg{position:absolute;inset:0;display:none;place-items:center;color:var(--z400);font-family:var(--mono);font-size:11px;letter-spacing:2px}
+  .thumb.noimg .noimg{display:grid}
+  .dur{position:absolute;right:8px;bottom:8px;background:var(--dur-bg);color:#fff;font-family:var(--mono);
+    font-size:11px;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
+  .cbody{padding:12px 14px 14px}
+  .cbody h3{font-size:13.5px;font-weight:600;line-height:1.5;letter-spacing:.1px;height:2.9em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+  .cmeta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  .cmeta .tn{flex:none;font-family:var(--mono);font-size:10px;color:var(--z600);background:var(--z100);
+    border:1px solid var(--stroke);padding:1px 8px;border-radius:999px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmeta .ow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cstat{display:flex;gap:12px;font-family:var(--mono);font-size:10.5px;color:var(--z400)}
+  .xbtn{position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;
+    background:rgba(0,0,0,.55);color:#fff;border:0;cursor:pointer;font-size:13px;line-height:1;
+    display:grid;place-items:center;opacity:0;transition:.2s}
+  .card:hover .xbtn{opacity:1}
+  .xbtn:hover{background:var(--accent-red)}
+  .empty{padding:44px 0;text-align:center;color:var(--z400);font-family:var(--mono);font-size:12px;letter-spacing:1.5px}
+  .empty a{color:var(--ink);text-decoration:underline}
+  a,button,input{outline:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--z900);outline-offset:2px;border-radius:8px}
+
+  footer{margin-top:44px;border-top:1px solid var(--stroke);background:var(--glass)}
+  .foot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:22px 0}
+  .foot p{font-size:12px;color:var(--muted)}
+  .foot .fm{font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:1px}
+  #toTop{position:fixed;right:20px;bottom:26px;z-index:60;width:42px;height:42px;border-radius:50%;
+    background:var(--z900);color:#fff;border:0;cursor:pointer;box-shadow:var(--shadow-lift);
+    display:grid;place-items:center;opacity:0;pointer-events:none;transition:.25s}
+  #toTop.show{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳过导航 → 主内容</a>
+<header id="hd">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <span class="mark">羽</span>
+      <span class="bt"><b>片羽视频</b><span>吉光片羽 · 精选好片</span></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="channel.html" class="hide-sm">频道</a>
+      <a href="me.html" class="on">我的</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="crumb"><a href="index.html">首页</a> / 我的</div>
+  <section class="mhead">
+    <h1>我的空间</h1>
+    <p>收藏与观看历史仅保存在本机浏览器，不上传任何服务器。</p>
+    <div class="stats" id="mStats"></div>
+  </section>
+
+  <section class="sec" id="favSec">
+    <div class="sec-head"><h2><span class="sub">FAVORITES</span>我的收藏</h2>
+      <span><span class="note" id="favNote"></span><button type="button" class="btn-clear" id="favClear">清空收藏</button></span></div>
+    <div class="grid" id="favGrid"></div>
+    <div class="empty" id="favEmpty" hidden>还没有收藏 · 在播放页点「❤ 收藏」即可加入 · <a href="index.html">去逛逛</a></div>
+  </section>
+
+  <section class="sec" id="hisSec">
+    <div class="sec-head"><h2><span class="sub">HISTORY</span>观看历史</h2>
+      <span><span class="note" id="hisNote"></span><button type="button" class="btn-clear" id="hisClear">清空历史</button></span></div>
+    <div class="grid" id="hisGrid"></div>
+    <div class="empty" id="hisEmpty" hidden>暂无观看记录 · <a href="index.html">从首页开始观看</a></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>片羽视频 · 精选 B站高清视频 / 番剧 / 公开课 · 每周一自动更新</p>
+    <span class="fm" id="footStat"></span>
+  </div>
+</footer>
+
+<button type="button" id="toTop" aria-label="回到顶部">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<script src="data.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded", function(){
+(function(){
+  "use strict";
+  var D = window.SITE_DATA || {updated:"",videos:[]};
+  var V = D.videos || [];
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n){
+    n = n || 0;
+    if(n >= 1e8) return (n/1e8).toFixed(1) + "亿";
+    if(n >= 1e4) return (n/1e4).toFixed(1) + "万";
+    return String(n);
+  }
+  function dur(s){
+    s = Math.max(0, s|0);
+    var h = (s/3600)|0, m = ((s%3600)/60)|0, x = s%60;
+    var mm = (h && m < 10 ? "0" : "") + m, xx = (x < 10 ? "0" : "") + x;
+    return h ? h + ":" + mm + ":" + xx : mm + ":" + xx;
+  }
+  function esc(s){
+    return String(s||"").replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+    });
+  }
+  var _picsfx = function(u, w, h){
+    u = String(u || "");
+    if(!u) return u;
+    if(/@\d+w/.test(u) || /\?/.test(u)) return u;
+    return u + "@" + w + "w_" + h + "h_1c.webp";
+  };
+  V.forEach(function(v){ v.p = _picsfx(v.p, 480, 270); });
+
+  function getLS(k){ try{ return JSON.parse(localStorage.getItem(k) || "[]"); }catch(e){ return []; } }
+  var fav = getLS("cycu_fav");
+  var hist = getLS("cycu_hist");
+  var map = {};
+  V.forEach(function(v){ map[v.b] = v; });
+
+  $("mStats").innerHTML =
+    '<div class="statcard"><b>' + fav.length + '</b><span>收藏</span></div>' +
+    '<div class="statcard"><b>' + hist.length + '</b><span>观看记录</span></div>' +
+    '<div class="statcard"><b>' + fmt(fav.reduce(function(s,b){ return s + ((map[b]||{}).w||0); }, 0)) + '</b><span>收藏总播放</span></div>';
+  $("footStat").textContent = "MY · " + fav.length + " FAV / " + hist.length + " HIST";
+
+  function cardHTML(v, kind){
+    return '<a class="card" href="watch.html?bvid=' + esc(v.b) + '">' +
+      '<button type="button" class="xbtn" data-b="' + esc(v.b) + '" data-k="' + kind + '" aria-label="移除">✕</button>' +
+      '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
+      'onload="this.classList.add(\'ld\')" ' +
+      'onerror="this.parentNode.classList.add(\'noimg\')">' +
+      '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
+      '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
+      '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+      '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
+      '</div></a>';
+  }
+  function render(){
+    var favV = fav.map(function(b){ return map[b]; }).filter(Boolean);
+    var hisV = hist.map(function(b){ return map[b]; }).filter(Boolean);
+    $("favNote").textContent = favV.length ? favV.length + " 个视频" : "";
+    $("hisNote").textContent = hisV.length ? hisV.length + " 个视频" : "";
+    $("favGrid").innerHTML = favV.map(function(v){ return cardHTML(v, "fav"); }).join("");
+    $("hisGrid").innerHTML = hisV.map(function(v){ return cardHTML(v, "his"); }).join("");
+    $("favEmpty").hidden = favV.length > 0;
+    $("hisEmpty").hidden = hisV.length > 0;
+  }
+  render();
+
+  document.body.addEventListener("click", function(e){
+    var x = e.target.closest(".xbtn");
+    if(!x) return;
+    e.preventDefault();
+    var k = x.dataset.k === "fav" ? "cycu_fav" : "cycu_hist";
+    var arr = getLS(k).filter(function(b){ return b !== x.dataset.b; });
+    localStorage.setItem(k, JSON.stringify(arr));
+    if(k === "cycu_fav") fav = arr; else hist = arr;
+    render();
+  });
+  $("favClear").onclick = function(){
+    if(!confirm("确定清空全部收藏吗？")) return;
+    localStorage.removeItem("cycu_fav"); fav = []; render();
+  };
+  $("hisClear").onclick = function(){
+    if(!confirm("确定清空全部观看历史吗？")) return;
+    localStorage.removeItem("cycu_hist"); hist = []; render();
+  };
+
+  var hd = $("hd");
+  window.addEventListener("scroll", function(){
+    $("toTop").className = window.scrollY > 600 ? "show" : "";
+    if(window.scrollY > 40) hd.classList.add("scrolled"); else hd.classList.remove("scrolled");
+  }, {passive:true});
+  $("toTop").onclick = function(){ window.scrollTo({top:0, behavior:"smooth"}); };
+})();
+});
+</script>
+</body>
+</html>
