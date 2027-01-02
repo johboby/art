@@ -10,20 +10,20 @@
 <link rel="dns-prefetch" href="https://i1.hdslb.com">
 <link rel="dns-prefetch" href="https://i2.hdslb.com">
 <link rel="dns-prefetch" href="https://www.bilibili.com">
-<meta name="description" content="CYCU 视频频道 · 精选B站高清视频、番剧与公开课，站内播放，每周更新">
-<meta name="keywords" content="CYCU,视频,番剧,公开课,B站,高清,纪录片,学习,频道">
-<meta property="og:title" content="CYCU 视频频道 · 精选高清">
-<meta property="og:description" content="CYCU 视频频道 · 精选B站高清视频、番剧与公开课，站内播放，每周更新">
+<meta name="description" content="片羽视频 · 精选B站高清视频、番剧与公开课，站内播放，每周更新">
+<meta name="keywords" content="片羽视频,片羽,视频,番剧,公开课,B站,高清,纪录片,学习,频道">
+<meta property="og:title" content="片羽视频 · 吉光片羽，精选好片">
+<meta property="og:description" content="片羽视频 · 精选B站高清视频、番剧与公开课，站内播放，每周更新">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cycu-video.traesite.cn/">
 <meta property="og:image" content="https://cycu-video.traesite.cn/favicon.svg">
-<meta property="og:site_name" content="CYCU 视频频道">
+<meta property="og:site_name" content="片羽视频">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="CYCU 视频频道 · 精选高清">
-<meta name="twitter:description" content="CYCU 视频频道 · 精选B站高清视频、番剧与公开课">
+<meta name="twitter:title" content="片羽视频 · 吉光片羽，精选好片">
+<meta name="twitter:description" content="片羽视频 · 精选B站高清视频、番剧与公开课">
 <meta name="theme-color" content="#18181b">
 <link rel="canonical" href="https://cycu-video.traesite.cn/">
-<title>CYCU 视频频道 · 精选高清</title>
+<title>片羽视频 · 吉光片羽，精选好片</title>
 <style>
   :root{
     --z50:#fafafa; --z100:#f4f4f5; --z200:#e4e4e7; --z300:#d4d4d8;
@@ -93,11 +93,42 @@
   .brand .bt b{font-size:15px;font-weight:800;letter-spacing:.3px}
   .brand .bt span{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:1.6px;margin-top:2px}
   .search{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--z50);
-    border:1px solid var(--stroke);border-radius:12px;padding:9px 14px;transition:.2s}
+    border:1px solid var(--stroke);border-radius:12px;padding:9px 14px;transition:.2s;position:relative}
   .search:focus-within{border-color:var(--z400);box-shadow:0 0 0 3px rgba(24,24,27,.06);background:#fff}
   .search svg{flex:none;color:var(--z400)}
   .search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
   .search input::placeholder{color:var(--z400)}
+
+  .suggest{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:80;background:var(--z50);
+    border:1px solid var(--stroke-strong);border-radius:14px;box-shadow:var(--shadow-lift);
+    padding:8px;display:none;max-height:400px;overflow:auto;scrollbar-width:thin}
+  .suggest.open{display:block}
+  .suggest .sg-h{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--z500);padding:6px 10px 4px}
+  .suggest a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+    text-decoration:none;color:var(--ink);font-size:13px;transition:.15s}
+  .suggest a:hover{background:var(--z100)}
+  .suggest a b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .suggest a em{font-style:normal;margin-left:auto;flex:none;font-family:var(--mono);font-size:10.5px;color:var(--z500)}
+  .suggest .hot{font-family:var(--mono);font-size:10px;font-weight:700;color:#fff;background:var(--z400);
+    border-radius:5px;padding:1px 6px;flex:none;min-width:22px;text-align:center}
+  .suggest .hot.h1{background:#ef4444}.suggest .hot.h2{background:#f97316}.suggest .hot.h3{background:#eab308}
+  .suggest mark{background:none;color:var(--ink);font-weight:800}
+
+  .ranktabs{display:flex;gap:6px}
+  .rankgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
+  .rankitem{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;padding:8px;border-radius:12px;transition:.2s}
+  .rankitem:hover{background:var(--glass)}
+  .rankno{font-family:var(--mono);font-size:15px;font-weight:800;width:26px;text-align:center;color:var(--z400);flex:none}
+  .rankitem.r1 .rankno{color:#ef4444}.rankitem.r2 .rankno{color:#f97316}.rankitem.r3 .rankno{color:#ca8a04}
+  .rankth{width:96px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;flex:none;display:block;
+    background:linear-gradient(135deg,var(--z200),var(--z100))}
+  .rankth img{width:100%;height:100%;object-fit:cover;display:block}
+  .rankinfo{min-width:0;flex:1}
+  .rankinfo h4{font-size:13px;font-weight:600;line-height:1.45;height:2.9em;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin:0}
+  .rankinfo .rm{font-family:var(--mono);font-size:10.5px;color:var(--z500);margin-top:5px;display:flex;gap:10px}
+  .rankinfo .rm span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  @media(max-width:720px){.rankgrid{grid-template-columns:1fr}}
   .nav{display:flex;align-items:center;gap:2px;background:var(--z100);border:1px solid var(--stroke);
     border-radius:12px;padding:3px;flex:none}
   .nav a{font-size:13px;color:var(--z600);text-decoration:none;font-weight:600;padding:7px 14px;
@@ -298,9 +329,9 @@
 {
   "@context":"https://schema.org",
   "@type":"WebSite",
-  "name":"CYCU 视频频道",
+  "name":"片羽视频",
   "url":"https://cycu-video.traesite.cn/",
-  "description":"CYCU 视频频道 · 精选B站高清视频、番剧与公开课，站内播放，每周更新",
+  "description":"片羽视频 · 精选B站高清视频、番剧与公开课，站内播放，每周更新",
   "potentialAction": {
     "@type":"SearchAction",
     "target":"https://cycu-video.traesite.cn/index.html?q={search_term_string}",
@@ -311,16 +342,17 @@
 </head>
 <body>
 <a class="skip" href="#main">跳至主内容</a>
-<h1 class="vh">CYCU 视频频道 · 精选B站高清视频、番剧与公开课</h1>
+<h1 class="vh">片羽视频 · 吉光片羽，精选B站高清视频、番剧与公开课</h1>
 <header id="hd">
   <div class="wrap bar">
     <a class="brand" href="index.html">
-      <span class="mark">CY</span>
-      <span class="bt"><b>视频频道</b><span>精选高清</span></span>
+      <span class="mark">羽</span>
+      <span class="bt"><b>片羽视频</b><span>吉光片羽 · 精选好片</span></span>
     </a>
     <label class="search">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="搜索标题 / UP主 / 分区（快捷键 /）" aria-label="搜索视频">
+      <div class="suggest" id="suggest" role="listbox" aria-label="搜索建议"></div>
     </label>
     <nav class="nav">
       <a href="index.html" class="on">首页</a>
@@ -374,6 +406,18 @@
     <div class="gridrow" id="recentGrid" hidden></div>
   </div>
 
+  <section class="sec">
+    <div class="sec-head">
+      <h2><span class="sub">TOP</span>热门榜单</h2>
+      <span class="ranktabs" id="rankTabs">
+        <button type="button" class="tab on" data-r="view">播放榜</button>
+        <button type="button" class="tab" data-r="dm">弹幕榜</button>
+        <button type="button" class="tab" data-r="new">新品榜</button>
+      </span>
+    </div>
+    <div class="rankgrid" id="rankGrid"></div>
+  </section>
+
   <nav class="channels" id="chips" aria-label="频道导航"></nav>
 
   <div class="tabs" id="tnTabs"></div>
@@ -392,7 +436,7 @@
 
 <footer>
   <div class="wrap foot">
-    <p>CYCU 视频频道 · 精选 B站高清视频 / 番剧 / 公开课 · 每周一自动更新</p>
+    <p>片羽视频 · 精选 B站高清视频 / 番剧 / 公开课 · 每周一自动更新</p>
     <span class="fm" id="footStat"></span>
   </div>
   <div class="wrap foot" style="padding-top:0;justify-content:flex-start;border-top:1px solid var(--stroke)">
@@ -630,7 +674,7 @@ window.addEventListener("DOMContentLoaded", function(){
       '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
-      '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span></div>' +
+      '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
       '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
       '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span>' +
@@ -682,13 +726,84 @@ window.addEventListener("DOMContentLoaded", function(){
         '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
         'onload="this.classList.add(\'ld\')" ' +
         'onerror="this.parentNode.classList.add(\'noimg\')">' +
-        '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span>' +
+        '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span>' +
         (pd && pd !== "今天" ? '<span class="newtag">' + pd + '</span>' : '') + '</div>' +
         '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
         '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
         '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
         '</div></a>';
     }).join("");
+  })();
+
+  /* ---- 热门榜单 ---- */
+  (function(){
+    function build(kind){
+      var a = V.slice();
+      if(kind === "view") a.sort(function(x,y){ return y.w - x.w; });
+      else if(kind === "dm") a.sort(function(x,y){ return y.d - x.d; });
+      else a.sort(function(x,y){ return (y.pd||0) - (x.pd||0); });
+      $("rankGrid").innerHTML = a.slice(0,10).map(function(v,i){
+        return '<a class="rankitem r' + (i+1) + '" href="watch.html?bvid=' + esc(v.b) + '">' +
+          '<span class="rankno">' + (i+1) + '</span>' +
+          '<span class="rankth"><img src="' + esc(v.p) + '" alt="" loading="lazy" decoding="async" ' +
+          'onerror="this.style.display=\'none\'"></span>' +
+          '<span class="rankinfo"><h4>' + esc(v.t) + '</h4>' +
+          '<span class="rm"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span>' +
+          '<span>' + esc(v.n) + '</span></span></span></a>';
+      }).join("");
+    }
+    build("view");
+    $("rankTabs").addEventListener("click", function(e){
+      var b = e.target.closest(".tab");
+      if(!b) return;
+      var bs = $("rankTabs").querySelectorAll(".tab");
+      for(var i = 0; i < bs.length; i++) bs[i].className = "tab" + (bs[i] === b ? " on" : "");
+      build(b.dataset.r);
+    });
+  })();
+
+  /* ---- 搜索联想 / 热搜 ---- */
+  (function(){
+    var box = $("suggest"), inp = $("q");
+    var hot = V.slice().sort(function(a,b){ return b.w - a.w; }).slice(0,8);
+    function hotHTML(){
+      return '<div class="sg-h">热门搜索</div>' + hot.map(function(v,i){
+        return '<a href="watch.html?bvid=' + esc(v.b) + '">' +
+          '<span class="hot' + (i < 3 ? " h" + (i+1) : "") + '">' + (i+1) + '</span>' +
+          '<b>' + esc(v.t.slice(0,26)) + '</b><em>' + fmt(v.w) + '</em></a>';
+      }).join("");
+    }
+    function sgHTML(q){
+      var ql = q.toLowerCase();
+      var m = V.filter(function(v){
+        return (v.t + " " + v.o + " " + v.n).toLowerCase().indexOf(ql) >= 0;
+      }).sort(function(a,b){ return b.w - a.w; }).slice(0,8);
+      if(!m.length) return '<div class="sg-h">没有匹配的视频</div>';
+      var re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+      return '<div class="sg-h">视频直达</div>' + m.map(function(v){
+        return '<a href="watch.html?bvid=' + esc(v.b) + '">' +
+          '<b>' + esc(v.t.slice(0,30)).replace(re, "<mark>$1</mark>") + '</b>' +
+          '<em>' + esc(v.n) + '</em></a>';
+      }).join("");
+    }
+    function show(html){ box.innerHTML = html; box.classList.add("open"); }
+    function hide(){ box.classList.remove("open"); }
+    inp.addEventListener("focus", function(){
+      var val = inp.value.trim();
+      show(val ? sgHTML(val) : hotHTML());
+    });
+    var sTimer = null;
+    inp.addEventListener("input", function(){
+      clearTimeout(sTimer);
+      var val = inp.value.trim();
+      sTimer = setTimeout(function(){ show(val ? sgHTML(val) : hotHTML()); }, 150);
+    });
+    document.addEventListener("click", function(e){
+      if(!box.contains(e.target) && e.target !== inp) hide();
+    });
+    inp.addEventListener("keydown", function(e){
+      if(e.key === "Escape") hide();
+    });
   })();
 
   /* ---- 搜索 ---- */

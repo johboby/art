@@ -10,19 +10,19 @@
 <link rel="dns-prefetch" href="https://i1.hdslb.com">
 <link rel="dns-prefetch" href="https://i2.hdslb.com">
 <link rel="dns-prefetch" href="https://www.bilibili.com">
-<meta name="description" content="CYCU 视频频道 · 站内播放，精选B站高清视频、番剧与公开课">
-<meta property="og:title" content="正在播放 · CYCU 视频频道">
-<meta property="og:description" content="CYCU 视频频道 · 站内播放，精选B站高清视频、番剧与公开课">
+<meta name="description" content="片羽视频 · 站内播放，精选B站高清视频、番剧与公开课">
+<meta property="og:title" content="正在播放 · 片羽视频">
+<meta property="og:description" content="片羽视频 · 站内播放，精选B站高清视频、番剧与公开课">
 <meta property="og:type" content="video.movie">
 <meta property="og:url" content="https://cycu-video.traesite.cn/watch.html">
 <meta property="og:image" content="https://cycu-video.traesite.cn/favicon.svg">
-<meta property="og:site_name" content="CYCU 视频频道">
+<meta property="og:site_name" content="片羽视频">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="正在播放 · CYCU 视频频道">
-<meta name="twitter:description" content="CYCU 视频频道 · 站内播放，精选B站高清视频、番剧与公开课">
+<meta name="twitter:title" content="正在播放 · 片羽视频">
+<meta name="twitter:description" content="片羽视频 · 站内播放，精选B站高清视频、番剧与公开课">
 <meta name="theme-color" content="#18181b">
 <link rel="canonical" href="https://cycu-video.traesite.cn/watch.html">
-<title>正在播放 · CYCU 视频频道</title>
+<title>正在播放 · 片羽视频</title>
 <style>
   :root{
     --z50:#fafafa; --z100:#f4f4f5; --z200:#e4e4e7; --z300:#d4d4d8;
@@ -117,6 +117,9 @@
   @media(max-width:640px){.search{display:none}}
   @media(max-width:560px){.nav .hide-sm{display:none}.subbar .right .mail{display:none}}
 
+  .crumb{margin:18px 0 -8px;font-family:var(--mono);font-size:11px;color:var(--z500);letter-spacing:.5px}
+  .crumb a{color:var(--z500);text-decoration:none}
+  .crumb a:hover{color:var(--ink);text-decoration:underline}
   .stage{margin:24px 0 8px}
   .playerbox{position:relative;aspect-ratio:16/9;background:var(--z900);border-radius:var(--r-lg);
     overflow:hidden;box-shadow:var(--shadow-lift)}
@@ -240,8 +243,8 @@
 <header id="hd">
   <div class="wrap bar">
     <a class="brand" href="index.html">
-      <span class="mark">CY</span>
-      <span class="bt"><b>视频频道</b><span>精选高清</span></span>
+      <span class="mark">羽</span>
+      <span class="bt"><b>片羽视频</b><span>吉光片羽 · 精选好片</span></span>
     </a>
     <label class="search">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -271,6 +274,7 @@
 </header>
 
 <main class="wrap" id="main">
+  <div class="crumb"><a href="index.html">首页</a> / <a id="cbChan" href="channel.html">频道</a> / <span>正在播放</span></div>
   <section class="stage">
     <div class="playerbox" id="playerbox">
       <div class="player-loading" id="ploading" hidden>
@@ -284,6 +288,7 @@
       <div class="vmeta" id="vMeta"></div>
       <p class="vdesc" id="vDesc"></p>
       <div class="vacts">
+        <button type="button" class="btn dark" id="btnNext" hidden>▶ 播放下一个</button>
         <button type="button" class="btn dark" id="btnRand">🎲 随机换一个</button>
         <button type="button" class="btn ghost" id="btnCopy" title="复制视频链接">🔗 复制链接</button>
         <a class="btn ghost" id="lnkChan" href="channel.html">返回频道</a>
@@ -323,7 +328,7 @@
 
 <footer>
   <div class="wrap foot">
-    <p>CYCU 视频频道 · 精选 B站高清视频 / 番剧 / 公开课 · 每周一自动更新</p>
+    <p>片羽视频 · 精选 B站高清视频 / 番剧 / 公开课 · 每周一自动更新</p>
     <span class="fm" id="footStat"></span>
   </div>
   <div class="wrap foot" style="padding-top:0;justify-content:flex-start;border-top:1px solid var(--stroke)">
@@ -415,7 +420,7 @@ window.addEventListener("DOMContentLoaded", function(){
       '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
-      '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span></div>' +
+      '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
       '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
       '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
@@ -431,12 +436,12 @@ window.addEventListener("DOMContentLoaded", function(){
     var frame = document.createElement("iframe");
     frame.setAttribute("allowfullscreen","");
     frame.setAttribute("referrerpolicy","no-referrer");
-    frame.title = "CYCU 视频播放器";
+    frame.title = "片羽播放器";
     frame.src = "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(v.b) +
       "&autoplay=0&danmaku=1";
     frame.onload = function(){ $("ploading").hidden = true; };
     $("playerbox").appendChild(frame);
-    document.title = v.t + " · CYCU 视频频道";
+    document.title = v.t + " · 片羽视频";
     $("vTitle").textContent = v.t;
     $("vMeta").innerHTML =
       '<span class="pill dark">' + esc(v.n) + '</span>' +
@@ -475,22 +480,24 @@ window.addEventListener("DOMContentLoaded", function(){
       document.head.appendChild(script);
     })();
     $("lnkChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
+    $("cbChan").textContent = v.n;
+    $("cbChan").href = "channel.html?group=" + encodeURIComponent(v.grp);
     saveHist(v.b);
     $("kbdHint").hidden = false;
     /* 动态更新 Open Graph / Twitter 分享标签 */
     (function(){
-      var desc = (window.DESC_MAP && window.DESC_MAP[v.b]) || "CYCU 视频频道 · 精选B站高清视频";
+      var desc = (window.DESC_MAP && window.DESC_MAP[v.b]) || "片羽视频 · 精选B站高清视频";
       var img = v.p;
       var url = "https://cycu-video.traesite.cn/watch.html?bvid=" + encodeURIComponent(v.b);
       function setAttr(sel, attr, val){
         var el = document.querySelector(sel);
         if(el) el.setAttribute(attr, val);
       }
-      setAttr("meta[property='og:title']", "content", v.t + " · CYCU 视频频道");
+      setAttr("meta[property='og:title']", "content", v.t + " · 片羽视频");
       setAttr("meta[property='og:description']", "content", desc.slice(0,200));
       setAttr("meta[property='og:image']", "content", img);
       setAttr("meta[property='og:url']", "content", url);
-      setAttr("meta[name='twitter:title']", "content", v.t + " · CYCU 视频频道");
+      setAttr("meta[name='twitter:title']", "content", v.t + " · 片羽视频");
       setAttr("meta[name='twitter:description']", "content", desc.slice(0,200));
       var canon = document.querySelector("link[rel='canonical]");
       if(canon) canon.setAttribute("href", url);
@@ -556,6 +563,12 @@ window.addEventListener("DOMContentLoaded", function(){
     if(more.length){
       $("relGrid").hidden = false;
       $("relGrid").innerHTML = more.slice(0, 8).map(cardHTML).join("");
+    }
+    var nx = same[0] || sameRecent[0] || more[0];
+    if(nx){
+      var bn = $("btnNext");
+      bn.hidden = false;
+      bn.onclick = function(){ location.href = "watch.html?bvid=" + encodeURIComponent(nx.b); };
     }
   })();
 
