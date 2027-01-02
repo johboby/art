@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://player.bilibili.com" crossorigin>
+<link rel="dns-prefetch" href="https://i0.hdslb.com">
+<link rel="dns-prefetch" href="https://i1.hdslb.com">
+<link rel="dns-prefetch" href="https://i2.hdslb.com">
+<meta name="description" content="片羽视频 · 全站榜单：播放榜、弹幕榜、点赞榜、新品榜、时长榜 TOP100">
+<meta property="og:title" content="榜单 · 片羽视频">
+<meta property="og:description" content="片羽视频 · 全站热门视频榜单 TOP100">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cycu-video.traesite.cn/ranking.html">
+<meta property="og:site_name" content="片羽视频">
+<meta name="theme-color" content="#18181b">
+<script>(function(){try{var t=localStorage.getItem("cycu_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light")}})();</script>
+<link rel="canonical" href="https://cycu-video.traesite.cn/ranking.html">
+<link rel="preload" href="data.js" as="script">
+<link rel="apple-touch-icon" href="favicon.svg">
+<title>榜单 · 片羽视频</title>
+<style>
+  :root{
+    --z50:#fafafa; --z100:#f4f4f5; --z200:#e4e4e7; --z300:#d4d4d8;
+    --z400:#a1a1aa; --z500:#71717a; --z600:#52525b; --z700:#3f3f46;
+    --z800:#27272a; --z900:#18181b;
+    --ink:#18181b; --muted:#71717a; --bg:#f4f4f5;
+    --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.82);
+    --stroke:rgba(24,24,27,.08); --stroke-strong:rgba(24,24,27,.16);
+    --shadow:0 1px 2px rgba(24,24,27,.05),0 10px 24px -14px rgba(24,24,27,.18);
+    --shadow-lift:0 2px 4px rgba(24,24,27,.07),0 16px 34px -14px rgba(24,24,27,.26);
+    --accent-green:#22c55e;
+    --dur-bg:rgba(0,0,0,.72);
+    --solid:#18181b; --on-solid:#fafafa; --solid-hover:#3f3f46; --focus-bg:#ffffff;
+    --r-sm:8px; --r-md:14px; --r-lg:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono","JetBrains Mono","Fira Code",Consolas,ui-monospace,monospace;
+  }
+  :root[data-theme="dark"]{
+    --z50:#0a0a0b; --z100:#141416; --z200:#1c1c1f; --z300:#26262a;
+    --z400:#3a3a40; --z500:#52525b; --z600:#6b6b75;
+    --z700:#8a8a95; --z800:#a0a0aa; --z900:#ffffff;
+    --ink:#fafafa; --muted:#a0a0aa; --bg:#0a0a0b;
+    --glass:rgba(255,255,255,.06); --glass-strong:rgba(255,255,255,.10);
+    --stroke:rgba(255,255,255,.10); --stroke-strong:rgba(255,255,255,.18);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -18px rgba(0,0,0,.6);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.5),0 18px 40px -16px rgba(0,0,0,.7);
+    --dur-bg:rgba(0,0,0,.85);
+    --solid:#fafafa; --on-solid:#0a0a0b; --solid-hover:#d4d4d8; --focus-bg:#1c1c1f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:50;background:var(--glass-strong);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke)}
+  .hbar{display:flex;align-items:center;gap:18px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:17px;letter-spacing:-.3px}
+  .logo{width:30px;height:30px;border-radius:9px;background:var(--solid);color:var(--on-solid);
+    display:grid;place-items:center;font-size:15px}
+  .nav{display:flex;gap:4px;margin-left:8px}
+  .nav a{font-size:13px;color:var(--z600);text-decoration:none;font-weight:600;padding:7px 14px;
+    border-radius:999px;transition:.18s}
+  .nav a:hover{color:var(--ink);background:var(--glass)}
+  .nav a.on{background:var(--solid);color:var(--on-solid)}
+  .spacer{flex:1}
+  .tbtn{border:1px solid var(--stroke);background:var(--glass);width:36px;height:36px;border-radius:50%;
+    cursor:pointer;font-size:15px;display:grid;place-items:center;color:var(--ink)}
+  .tbtn:hover{border-color:var(--stroke-strong)}
+  .hero{padding:34px 0 6px}
+  .hero h1{font-size:30px;font-weight:800;letter-spacing:-.6px}
+  .hero p{color:var(--muted);font-size:14px;margin-top:4px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 22px}
+  .tab{font-family:var(--font);font-size:13.5px;font-weight:700;padding:9px 18px;border-radius:999px;
+    border:1px solid var(--stroke);background:var(--glass);color:var(--z600);cursor:pointer;transition:.18s}
+  .tab:hover{border-color:var(--stroke-strong);color:var(--ink)}
+  .tab.on{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
+  .rlist{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+  .rrow{display:flex;align-items:center;gap:16px;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:var(--r-md);padding:10px 16px 10px 10px;text-decoration:none;transition:.18s}
+  .rrow:hover{box-shadow:var(--shadow-lift);border-color:var(--stroke-strong);transform:translateY(-1px)}
+  .rk{flex:none;width:44px;text-align:center;font-family:var(--mono);font-size:17px;font-weight:700;color:var(--z500)}
+  .rk.r1{color:#ef4444}.rk.r2{color:#f97316}.rk.r3{color:#eab308}
+  .rt{position:relative;flex:none;width:172px;border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:var(--z100)}
+  .rt img{width:100%;height:100%;object-fit:cover;display:block}
+  .rt .dur{position:absolute;right:6px;bottom:6px;font-family:var(--mono);font-size:11px;color:#fff;
+    background:var(--dur-bg);padding:2px 7px;border-radius:6px}
+  .score{position:absolute;left:6px;top:6px;font-family:var(--mono);font-size:11.5px;font-weight:800;
+    padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#4ade80}
+  .score.s-b{color:#60a5fa}.score.s-c{color:#fb923c}.score.s-d{color:#a1a1aa}
+  .rinfo{min-width:0;flex:1}
+  .rinfo h3{font-size:15px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .rmeta{font-size:12.5px;color:var(--muted);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap;
+    font-family:var(--mono)}
+  .rgrp{font-size:11px;color:var(--z500);border:1px solid var(--stroke);border-radius:999px;padding:1px 9px;
+    margin-left:8px;vertical-align:2px}
+  footer{margin-top:40px;border-top:1px solid var(--stroke);padding:22px 0 30px;color:var(--muted);
+    font-size:12.5px;font-family:var(--mono);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media(max-width:720px){
+    .rt{width:120px}
+    .rk{width:30px;font-size:14px}
+    .rinfo h3{font-size:13.5px}
+    .nav a.hide-sm{display:none}
+    .hero h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="brand" href="index.html"><span class="logo">羽</span>片羽视频</a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="channel.html" class="hide-sm">频道</a>
+      <a href="ranking.html" class="on">榜单</a>
+      <a href="me.html" class="hide-sm">我的</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="tbtn" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">🌙</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <h1>全站榜单</h1>
+    <p id="subNote">按真实数据实时排名 · 片羽指数为六维质量综合分</p>
+  </div>
+  <div class="tabs" id="tabs">
+    <button type="button" class="tab on" data-k="view">播放榜</button>
+    <button type="button" class="tab" data-k="danmaku">弹幕榜</button>
+    <button type="button" class="tab" data-k="like">点赞榜</button>
+    <button type="button" class="tab" data-k="new">新品榜</button>
+    <button type="button" class="tab" data-k="dur">时长榜</button>
+    <button type="button" class="tab" data-k="score">片羽指数榜</button>
+  </div>
+  <div class="rlist" id="rlist"></div>
+</main>
+<footer class="wrap">
+  <span id="footStat">片羽视频 · 榜单</span>
+  <span>数据来自 B 站公开接口 · 每周自动更新</span>
+</footer>
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.SITE_DATA || {videos:[]};
+  var V = D.videos || [];
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s||"").replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function fmt(n){
+    n = n || 0;
+    if(n >= 1e8) return (n/1e8).toFixed(1) + "亿";
+    if(n >= 1e4) return (n/1e4).toFixed(1) + "万";
+    return String(n);
+  }
+  function dur(s){
+    s = s || 0;
+    var h = Math.floor(s/3600), m = Math.floor(s%3600/60);
+    return h ? h + ":" + ("0"+m).slice(-2) + ":" + ("0"+(s%60)).slice(-2)
+             : m + ":" + ("0"+(s%60)).slice(-2);
+  }
+  function fmtDate(ts){
+    if(!ts) return "";
+    var d = new Date(ts*1000), now = Date.now();
+    var days = Math.floor((now - ts*1000)/86400000);
+    if(days <= 0) return "今天";
+    if(days < 30) return days + "天前";
+    return (d.getMonth()+1) + "月" + d.getDate() + "日";
+  }
+  var EDU = {"知识公开课":1,"科技":1,"纪录":1,"课堂":1,"学习":1,"讲堂":1,"大学":1,"中学":1,"科普":1,"技能":1};
+  function score(v){
+    var ln = function(x,m){ return (!x||x<=0)?0:Math.min(1,Math.log(x+1)/Math.log(m+1)); };
+    var s = ln(v.w, 2e8) * 30;
+    var lr = (v.w && v.l) ? v.l/v.w : 0;
+    s += Math.min(1, lr/0.05) * 25;
+    var now = Date.now()/1000, age = (now - (v.pd||now))/86400;
+    s += Math.max(0, 1 - age/365) * 20;
+    var dm = (v.w && v.d) ? v.d/v.w : 0;
+    s += Math.min(1, dm/0.01) * 10;
+    var du = v.du || 0;
+    s += (du>=300&&du<=1800?1:du>=120&&du<300?.8:du>1800&&du<=7200?.8:du>=60&&du<120?.6:du>7200?.7:du>0?.4:.2)*10;
+    s += (EDU[v.n]?1:.6)*5;
+    return Math.round(s);
+  }
+  function sCls(q){ return q>=80?"s-a":q>=60?"s-b":q>=40?"s-c":"s-d"; }
+
+  var KEYS = {
+    view:  function(a,b){ return b.w-a.w; },
+    danmaku:function(a,b){ return b.d-a.d; },
+    like:  function(a,b){ return b.l-a.l; },
+    new:   function(a,b){ return (b.pd||0)-(a.pd||0); },
+    dur:   function(a,b){ return b.du-a.du; },
+    score: function(a,b){ return score(b)-score(a); }
+  };
+  var cur = "view";
+  function render(){
+    var arr = V.slice().sort(KEYS[cur]).slice(0,100);
+    $("rlist").innerHTML = arr.map(function(v,i){
+      var q = score(v);
+      return '<a class="rrow" href="watch.html?bvid=' + esc(v.b) + '">' +
+        '<span class="rk' + (i<3 ? " r"+(i+1) : "") + '">' + (i+1) + '</span>' +
+        '<div class="rt"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
+        'onerror="this.style.display=\'none\'">' +
+        '<span class="score ' + sCls(q) + '">' + q + '</span>' +
+        '<span class="dur">' + dur(v.du) + '</span></div>' +
+        '<div class="rinfo"><h3>' + esc(v.t) + '<span class="rgrp">' + esc(v.n) + '</span></h3>' +
+        '<div class="rmeta"><span>UP ' + esc(v.o) + '</span><span>▶ ' + fmt(v.w) + '</span>' +
+        '<span>♥ ' + fmt(v.l) + '</span><span>弹幕 ' + fmt(v.d) + '</span>' +
+        (v.pd ? '<span>' + fmtDate(v.pd) + '</span>' : '') + '</div></div></a>';
+    }).join("");
+    $("subNote").textContent = "共收录 " + V.length + " 条 · 当前榜单 TOP " + Math.min(100, V.length) +
+      " · 片羽指数为六维质量综合分";
+  }
+  $("tabs").addEventListener("click", function(e){
+    var t = e.target.closest(".tab");
+    if(!t || t.dataset.k === cur) return;
+    cur = t.dataset.k;
+    var bs = $("tabs").querySelectorAll(".tab");
+    for(var i=0;i<bs.length;i++) bs[i].className = "tab" + (bs[i]===t ? " on" : "");
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  $("footStat").textContent = V.length + " VIDEOS · " + (D.updated||"").slice(0,10) + " · 片羽视频榜单";
+
+  var tb = $("themeBtn");
+  function syncBtn(){ tb.textContent = document.documentElement.getAttribute("data-theme")==="dark" ? "☀️" : "🌙"; }
+  tb.onclick = function(){
+    var dark = document.documentElement.getAttribute("data-theme")==="dark";
+    document.documentElement.setAttribute("data-theme", dark?"light":"dark");
+    try{ localStorage.setItem("cycu_theme", dark?"light":"dark"); }catch(e){}
+    syncBtn();
+  };
+  syncBtn();
+  render();
+})();
+</script>
+</body>
+</html>

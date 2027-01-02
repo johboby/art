@@ -243,6 +243,11 @@
   .thumb img.ld{opacity:1}
   .thumb .noimg{position:absolute;inset:0;display:none;place-items:center;color:var(--z400);font-family:var(--mono);font-size:11px;letter-spacing:2px}
   .thumb.noimg .noimg{display:grid}
+  .thumb .score{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:11px;font-weight:800;
+    padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#4ade80}
+  .thumb .score.s-b{color:#60a5fa}.thumb .score.s-c{color:#fb923c}.thumb .score.s-d{color:#a1a1aa}
+  .allrank{font-size:12px;color:var(--z500);text-decoration:none;font-weight:700;white-space:nowrap}
+  .allrank:hover{color:var(--ink)}
   .dur{position:absolute;right:8px;bottom:8px;background:var(--dur-bg);color:#fff;font-family:var(--mono);
     font-size:11px;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
   .cbody{padding:12px 14px 14px}
@@ -409,6 +414,7 @@
     <nav class="nav">
       <a href="index.html" class="on">首页</a>
       <a href="channel.html" class="hide-sm">频道</a>
+      <a href="ranking.html" class="hide-sm">榜单</a>
       <a href="me.html" class="hide-sm">我的</a>
       <a href="javascript:randPlay()">随机播放</a>
     </nav>
@@ -476,6 +482,7 @@
         <button type="button" class="tab" data-r="dm">弹幕榜</button>
         <button type="button" class="tab" data-r="new">新品榜</button>
       </span>
+      <a class="allrank" href="ranking.html">完整榜单 →</a>
     </div>
     <div class="rankgrid" id="rankGrid"></div>
   </section>
@@ -604,6 +611,24 @@ window.addEventListener("DOMContentLoaded", function(){
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
     });
   }
+  /* ---- 片羽指数（六维质量分，与 scripts/analyze.js 一致） ---- */
+  var EDU = {"知识公开课":1,"科技":1,"纪录":1,"课堂":1,"学习":1,"讲堂":1,"大学":1,"中学":1,"科普":1,"技能":1};
+  function score(v){
+    var ln = function(x,m){ return (!x||x<=0)?0:Math.min(1,Math.log(x+1)/Math.log(m+1)); };
+    var s = ln(v.w, 2e8) * 30;
+    var lr = (v.w && v.l) ? v.l/v.w : 0;
+    s += Math.min(1, lr/0.05) * 25;
+    var now = Date.now()/1000, age = (now - (v.pd||now))/86400;
+    s += Math.max(0, 1 - age/365) * 20;
+    var dm = (v.w && v.d) ? v.d/v.w : 0;
+    s += Math.min(1, dm/0.01) * 10;
+    var du = v.du || 0;
+    s += (du>=300&&du<=1800?1:du>=120&&du<300?.8:du>1800&&du<=7200?.8:du>=60&&du<120?.6:du>7200?.7:du>0?.4:.2)*10;
+    s += (EDU[v.n]?1:.6)*5;
+    return Math.round(s);
+  }
+  function sCls(q){ return q>=80?"":q>=60?"s-b":q>=40?"s-c":"s-d"; }
+  function scoreBadge(v){ var q=score(v); return '<span class="score '+sCls(q)+'">'+q+'</span>'; }
 
   /* ---- 顶栏更新时间 / 统计条 ---- */
   if(D.updated){
@@ -741,7 +766,7 @@ window.addEventListener("DOMContentLoaded", function(){
       '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
       'onerror="this.parentNode.classList.add(\'noimg\')">' +
-      '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span></div>' +
+      '<span class="noimg">片羽</span>' + scoreBadge(v) + '<span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
       '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow" data-up="' + esc(v.o) + '">' + esc(v.o) + '</span></div>' +
       '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span>' +
@@ -772,6 +797,13 @@ window.addEventListener("DOMContentLoaded", function(){
     $("endNote").hidden = !(shown >= list.length && list.length > PAGE);
   }
   $("moreBtn").onclick = renderMore;
+  /* ---- 搜索深链 ?q= ---- */
+  (function(){
+    try{
+      var q = new URLSearchParams(location.search).get("q");
+      if(q){ q = q.slice(0,40); $("q").value = q; st.q = q; }
+    }catch(e){}
+  })();
   if("IntersectionObserver" in window){
     var io = new IntersectionObserver(function(es){
       if(es[0].isIntersecting && shown < list.length) renderMore();
@@ -793,7 +825,7 @@ window.addEventListener("DOMContentLoaded", function(){
         '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
         'onload="this.classList.add(\'ld\')" ' +
         'onerror="this.parentNode.classList.add(\'noimg\')">' +
-        '<span class="noimg">片羽</span><span class="dur">' + dur(v.du) + '</span>' +
+        '<span class="noimg">片羽</span>' + scoreBadge(v) + '<span class="dur">' + dur(v.du) + '</span>' +
         (pd && pd !== "今天" ? '<span class="newtag">' + pd + '</span>' : '') + '</div>' +
         '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
         '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow" data-up="' + esc(v.o) + '">' + esc(v.o) + '</span></div>' +
