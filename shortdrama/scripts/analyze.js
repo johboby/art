@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CYCU 视频频道 · 视频质量分析脚本
+ * 片羽视频 · 视频质量分析脚本
  *
  * 功能：
  *   1. 读取 data.js 中的视频数据
@@ -135,7 +135,7 @@ function checkValidity(bvid) {
     const url = `https://api.bilibili.com/x/web-interface/view?bvid=${encodeURIComponent(bvid)}`;
     const req = https.get(url, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; CYCU-Analyzer/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; Pianyu-Analyzer/1.0)",
         "Referer": "https://www.bilibili.com/",
       },
       timeout: 8000,
@@ -252,7 +252,7 @@ async function main() {
   } else {
     // 人类可读摘要
     console.log("\n" + "=".repeat(60));
-    console.log("📊 CYCU 视频频道 · 质量分析报告");
+    console.log("📊 片羽视频 · 质量分析报告");
     console.log("=".repeat(60));
     console.log(`\n总视频数:     ${stats.total}`);
     console.log(`平均质量分:   ${stats.avgScore}/100`);

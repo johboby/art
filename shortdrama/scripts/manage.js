@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CYCU 视频频道 · 视频管理脚本
+ * 片羽视频 · 视频管理脚本
  *
  * 功能：
  *   - add    : 添加视频（通过 BVID，自动获取元数据）
@@ -65,7 +65,7 @@ function fetchVideoInfo(bvid) {
     const url = `https://api.bilibili.com/x/web-interface/view?bvid=${encodeURIComponent(bvid)}`;
     const req = https.get(url, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; CYCU-Manager/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; Pianyu-Manager/1.0)",
         "Referer": "https://www.bilibili.com/",
       },
       timeout: 10000,

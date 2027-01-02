@@ -1,5 +1,5 @@
 #!/bin/bash
-# CYCU 视频频道 · 每周自动更新：重新抓取 B 站数据并重新部署静态站点
+# 片羽视频 · 每周自动更新：重新抓取 B 站数据并重新部署静态站点
 set -u
 BASE="/workspace/shortdrama"
 LOG="$BASE/fetch.log"
@@ -24,8 +24,8 @@ if [ "${CNT:-0}" -lt 2000 ]; then
   exit 1
 fi
 
-# 1.5 自主优化：去重 / BVID 校验 / 低质清理 / 描述对齐
-node scripts/auto-optimize.js --min-score 30 >> "$LOG" 2>&1
+# 1.5 自主优化 + 质量精选：去重 / BVID 校验 / 播放底线5万 / 点赞率0.5% / 描述对齐
+node scripts/auto-optimize.js --min-score 30 --min-views-hard 50000 --min-like-ratio 0.005 --keep-min-pct 40 >> "$LOG" 2>&1
 if [ $? -ne 0 ]; then
   echo "[cron] 自主优化失败，跳过部署" >> "$LOG"
   exit 1

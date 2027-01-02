@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CYCU 视频频道 · 从 B站公开 API 抓取真实高清视频数据
+"""片羽视频 · 从 B站公开 API 抓取真实高清视频数据
 
 - 综合排行榜 + 热门推荐(6页) + 多分区榜单（风控重试）
 - 公开课/知识向关键词搜索（非 wbi 接口，curl 子进程稳定）
@@ -145,7 +145,36 @@ UPLS = [
     ("哔哩大学-顶尖学府", "3537104546040088", "知识公开课"),
     ("世界课程精选站", "3546923621419032", "知识公开课"),
     ("常春藤名校课", "3706948794977252", "知识公开课"),
+    # ---- 优质UP主（mid=auto：按用户名精确解析，防错采） ----
+    ("罗翔说刑法", "auto", "知识·科普"),
+    ("李永乐老师", "auto", "知识·科普"),
+    ("3Blue1Brown", "auto", "知识·科普"),
+    ("芳斯塔芙", "auto", "知识·科普"),
+    ("小约翰可汗", "auto", "知识·科普"),
+    ("安森垚", "auto", "知识·科普"),
+    ("小Lin说", "auto", "知识·科普"),
+    ("毕导", "auto", "知识·科普"),
+    ("影视飓风", "auto", "数码·汽车"),
+    ("极客湾Geekerwan", "auto", "数码·汽车"),
+    ("老师好我叫何同学", "auto", "数码·汽车"),
+    ("木鱼水心", "auto", "影视·剧集"),
+    ("绵羊料理", "auto", "生活·美食"),
+    ("盗月社食遇记", "auto", "生活·美食"),
+    ("才疏学浅的才浅", "auto", "生活·美食"),
+    ("雁鸿Aimee", "auto", "生活·美食"),
+    ("泛式", "auto", "动画·MAD"),
+    ("老番茄", "auto", "游戏·电竞"),
 ]
+
+def resolve_mid(name):
+    """按用户名精确匹配解析 mid（避免硬编码错误 mid 污染数据）"""
+    url = "https://api.bilibili.com/x/web-interface/search/type?" + \
+          urllib.parse.urlencode({"search_type": "bili_user", "keyword": name})
+    d = get_retry(url, tries=2, require_result=True, use_curl=True)
+    for u in ((d or {}).get("data") or {}).get("result") or []:
+        if (u.get("uname") or "").strip() == name:
+            return str(u.get("mid") or "")
+    return ""
 
 # 已实测可用 rid（rid 13/167/176/138 返回 -400；211=美食、223=汽车，此前标反）
 # 值 = 强制归一的分区名，作为该榜单条目的兜底 tname
@@ -482,6 +511,14 @@ def fetch_ups(pool, seen):
             got += add(pool, seen, mine, "UP主·" + name, fb)
             if pg < UPL_PAGES:
                 time.sleep(SEARCH_GAP)
+        # mid=auto：按精确用户名解析真实 mid，失败则跳过通道二
+        if mid == "auto":
+            mid = resolve_mid(name)
+            time.sleep(SEARCH_GAP)
+        if not mid:
+            print(f"[up] {name} +{got} (无mid，仅搜索通道)", flush=True)
+            n += got
+            continue
         # 通道二：合集/系列接口直取投稿（免 wbi）
         for pg in range(1, UPL_PAGES + 1):
             d = get_retry("https://api.bilibili.com/x/polymer/web-space/"

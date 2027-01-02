@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CYCU 视频频道 · 自主优化脚本
+ * 片羽视频 · 自主优化脚本
  *
  * 一条命令完成数据质量自主优化：
  *   1. 去重 — 移除重复 BVID
@@ -26,11 +26,14 @@ const DESC_FILE = path.join(DATA_DIR, "desc.js");
 
 // 解析命令行参数
 function parseArgs(args) {
-  const opts = { minScore: 30, minViews: 50, dryRun: false };
+  const opts = { minScore: 30, minViews: 50, minViewsHard: 0, minLikeRatio: 0, keepMinPct: 50, dryRun: false };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--min-score") opts.minScore = parseInt(args[++i], 10) || 30;
     else if (a === "--min-views") opts.minViews = parseInt(args[++i], 10) || 50;
+    else if (a === "--min-views-hard") opts.minViewsHard = parseInt(args[++i], 10) || 0;
+    else if (a === "--min-like-ratio") opts.minLikeRatio = parseFloat(args[++i]) || 0;
+    else if (a === "--keep-min-pct") opts.keepMinPct = parseInt(args[++i], 10) || 50;
     else if (a === "--dry-run") opts.dryRun = true;
   }
   return opts;
@@ -98,7 +101,7 @@ const BV_RE = /^BV1[0-9A-Za-z]{9}$/;
 // ---------- 主流程 ----------
 function main() {
   const opts = parseArgs(process.argv.slice(2));
-  console.log("🧹 CYCU 视频频道 · 自主优化");
+  console.log("🪶 片羽视频 · 自主优化");
   console.log(`   阈值: 质量分 ≥ ${opts.minScore}, 播放量 ≥ ${opts.minViews}, dry-run: ${opts.dryRun}`);
   console.log("");
 
@@ -156,19 +159,25 @@ function main() {
   data.videos = validVideos;
   console.log(`② BVID 格式校验: 移除 ${report.removed.invalidBvid.length} 个无效 BVID`);
 
-  // 3. 清理低质视频
+  // 3. 清理低质视频（精选模式：硬性播放量底线 + 点赞率底线）
   const kept = [];
+  let droppedViews = 0, droppedLike = 0;
   for (const v of data.videos) {
     const q = quality(v);
-    // 移除条件：质量分低于阈值 且 播放量极低
-    if (q < opts.minScore && (v.w || 0) < opts.minViews) {
-      report.removed.lowQuality.push({ bvid: v.b, title: v.t, score: q, views: v.w });
+    const views = v.w || 0;
+    const lr = views ? (v.l || 0) / views : 0;
+    if (q < opts.minScore && views < opts.minViews) {
+      report.removed.lowQuality.push({ bvid: v.b, title: v.t, score: q, views });
       continue;
     }
+    if (opts.minViewsHard > 0 && views < opts.minViewsHard) { droppedViews++; continue; }
+    if (opts.minLikeRatio > 0 && lr < opts.minLikeRatio && views < 1000000) { droppedLike++; continue; }
     kept.push(v);
   }
   data.videos = kept;
-  console.log(`③ 低质清理: 移除 ${report.removed.lowQuality.length} 个低质视频`);
+  console.log(`③ 低质清理: 移除 ${report.removed.lowQuality.length} 个低质视频` +
+    (opts.minViewsHard ? `，${droppedViews} 个低于播放底线(${opts.minViewsHard.toLocaleString()})` : "") +
+    (opts.minLikeRatio ? `，${droppedLike} 个低于点赞率(${(opts.minLikeRatio*100).toFixed(1)}%)` : ""));
 
   // 4. 数据完整性：desc 与 data 对齐
   const bvidSet = new Set(kept.map((v) => v.b));
@@ -195,9 +204,9 @@ function main() {
   report.after = kept.length;
   report.finishedAt = new Date().toISOString();
 
-  // 5.5 总量保护：优化后不足原数据一半视为异常，拒绝写入
-  if (before > 100 && kept.length < before * 0.5) {
-    console.error(`❌ 中止：优化后仅剩 ${kept.length}/${before} 条（<50%），拒绝写入`);
+  // 5.5 总量保护：优化后不足原数据 keepMinPct% 视为异常，拒绝写入
+  if (before > 100 && kept.length * 100 < before * opts.keepMinPct) {
+    console.error(`❌ 中止：优化后仅剩 ${kept.length}/${before} 条（<${opts.keepMinPct}%），拒绝写入`);
     process.exit(1);
   }
 
