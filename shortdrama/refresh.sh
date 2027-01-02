@@ -7,10 +7,20 @@ cd "$BASE" || exit 1
 
 echo "[cron] ===== $(date '+%F %T') 开始更新 =====" >> "$LOG"
 
-# 1. 重新抓取
+# 1. 重新抓取（先备份旧数据，异常时回滚）
+cp public/data.js "$BASE/data.backup.js" 2>/dev/null
 python3 fetch_videos.py >> "$LOG" 2>&1
 if [ ! -s public/data.js ]; then
-  echo "[cron] data.js 生成失败，跳过部署" >> "$LOG"
+  cp "$BASE/data.backup.js" public/data.js 2>/dev/null
+  echo "[cron] data.js 生成失败，已回滚备份，跳过部署" >> "$LOG"
+  exit 1
+fi
+
+# 1.2 数量保护：抓取异常偏少时回滚备份，不部署
+CNT="$(node -e 'const fs=require("fs");const m=fs.readFileSync("public/data.js","utf8").match(/"count":\s*(\d+)/);console.log(m?m[1]:0)')"
+if [ "${CNT:-0}" -lt 2000 ]; then
+  cp "$BASE/data.backup.js" public/data.js 2>/dev/null
+  echo "[cron] 抓取异常：仅 $CNT 条（<2000），已回滚备份，跳过优化与部署" >> "$LOG"
   exit 1
 fi
 

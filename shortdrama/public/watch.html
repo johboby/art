@@ -22,8 +22,11 @@
 <meta name="twitter:title" content="正在播放 · 片羽视频">
 <meta name="twitter:description" content="片羽视频 · 站内播放，精选B站高清视频、番剧与公开课">
 <meta name="theme-color" content="#18181b">
-<script>(function(){try{var t=localStorage.getItem("cycu_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem("cycu_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light")}})();</script>
 <link rel="canonical" href="https://cycu-video.traesite.cn/watch.html">
+<link rel="preload" href="data.js" as="script">
+<link rel="preload" href="desc.js" as="script">
+<link rel="apple-touch-icon" href="favicon.svg">
 <title>正在播放 · 片羽视频</title>
 <style>
   :root{
