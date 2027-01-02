@@ -361,6 +361,7 @@
 
   <section class="sec hist" id="histSec" hidden>
     <div class="sec-head"><h2><span class="sub">HISTORY</span>继续观看</h2>
+      <a class="viewall" id="histViewAll" href="index.html">N 条记录</a>
       <button type="button" class="tab" id="histClear">清空记录</button></div>
     <div class="row" id="histRow"></div>
   </section>
@@ -474,6 +475,18 @@ window.addEventListener("DOMContentLoaded", function(){
     var h = (s/3600)|0, m = ((s%3600)/60)|0, x = s%60;
     var mm = (h && m < 10 ? "0" : "") + m, xx = (x < 10 ? "0" : "") + x;
     return h ? h + ":" + mm + ":" + xx : mm + ":" + xx;
+  }
+  function fmtDate(ts){
+    ts = +ts || 0;
+    if(!ts) return "";
+    var d = new Date(ts * 1000);
+    var now = new Date();
+    var diff = (now.getTime() - d.getTime()) / 3600000;
+    if(diff < 1) return "今天";
+    if(diff < 24) return Math.floor(diff) + "小时前";
+    if(diff < 168) return Math.floor(diff / 24) + "天前";
+    if(d.getFullYear() === now.getFullYear()) return (d.getMonth()+1) + "月" + d.getDate() + "日";
+    return d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
   }
   function esc(s){
     return String(s||"").replace(/[&<>"]/g, function(c){
@@ -612,6 +625,7 @@ window.addEventListener("DOMContentLoaded", function(){
   }
 
   function cardHTML(v){
+    var pd = fmtDate(v.pd);
     return '<a class="card" href="watch.html?bvid=' + esc(v.b) + '">' +
       '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
       'onload="this.classList.add(\'ld\')" ' +
@@ -619,7 +633,8 @@ window.addEventListener("DOMContentLoaded", function(){
       '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span></div>' +
       '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
       '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
-      '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
+      '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span>' +
+      (pd ? '<span style="opacity:.55">' + pd + '</span>' : '') + '</div>' +
       '</div></a>';
   }
 
@@ -652,6 +667,29 @@ window.addEventListener("DOMContentLoaded", function(){
     });
     io.observe($("moreBtn"));
   }
+
+  /* ---- 最近更新：按发布时间倒序取前 16 ---- */
+  (function(){
+    var recent = V.filter(function(v){ return v.pd; })
+      .sort(function(a,b){ return b.pd - a.pd; }).slice(0,16);
+    if(!recent.length) return;
+    $("recentHead").hidden = false;
+    $("recentGrid").hidden = false;
+    $("recentNote").textContent = "最近入库 " + recent.length + " 条";
+    $("recentGrid").innerHTML = recent.map(function(v){
+      var pd = fmtDate(v.pd);
+      return '<a class="card" href="watch.html?bvid=' + esc(v.b) + '">' +
+        '<div class="thumb"><img src="' + esc(v.p) + '" alt="' + esc(v.t) + '" loading="lazy" decoding="async" ' +
+        'onload="this.classList.add(\'ld\')" ' +
+        'onerror="this.parentNode.classList.add(\'noimg\')">' +
+        '<span class="noimg">CYCU</span><span class="dur">' + dur(v.du) + '</span>' +
+        (pd && pd !== "今天" ? '<span class="newtag">' + pd + '</span>' : '') + '</div>' +
+        '<div class="cbody"><h3>' + esc(v.t) + '</h3>' +
+        '<div class="cmeta"><span class="tn">' + esc(v.n) + '</span><span class="ow">' + esc(v.o) + '</span></div>' +
+        '<div class="cstat"><span>' + fmt(v.w) + ' 播放</span><span>' + fmt(v.d) + ' 弹幕</span></div>' +
+        '</div></a>';
+    }).join("");
+  })();
 
   /* ---- 搜索 ---- */
   var qTimer = null;
@@ -694,6 +732,7 @@ window.addEventListener("DOMContentLoaded", function(){
     if(items.length){
       $("histSec").hidden = false;
       $("histRow").innerHTML = items.map(cardHTML).join("");
+      $("histViewAll").textContent = hist.length + " 条记录";
       $("histClear").onclick = function(){
         localStorage.removeItem("cycu_hist");
         $("histSec").hidden = true;

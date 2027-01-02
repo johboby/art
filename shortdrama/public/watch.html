@@ -168,6 +168,13 @@
   .sec-head .note{font-family:var(--mono);font-size:11px;color:var(--z500)}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .relrow{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:thin}
+  .relrow::-webkit-scrollbar{height:6px}
+  .relrow::-webkit-scrollbar-thumb{background:var(--z300);border-radius:999px}
+  .relrow .card{flex:none;width:230px}
+  .relrow .card .cbody{padding:10px 12px 12px}
+  .relrow .cbody h3{font-size:12.5px}
+  .rel-head{margin:24px 0 12px}
   .card{display:block;text-decoration:none;color:inherit;background:var(--glass);border:1px solid var(--stroke);
     border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow);transition:.25s;
     content-visibility:auto;contain-intrinsic-size:auto 260px}
@@ -305,7 +312,10 @@
 
   <section class="sec">
     <div class="sec-head"><h2><span class="sub">RELATED</span>相关推荐</h2><span class="note" id="relNote"></span></div>
-    <div class="grid" id="relGrid"></div>
+    <div class="relrow" id="relRow"></div>
+    <div class="grid" id="relGrid" hidden></div>
+    <div class="sec-head rel-head" id="relMoreHead" hidden><h2><span class="sub">MORE</span>更多推荐</h2><span class="note" id="relMoreNote"></span></div>
+    <div class="relrow" id="relMoreRow" hidden></div>
     <div class="sec-head" style="margin-top:26px"><h2><span class="sub">HISTORY</span>继续观看</h2><span class="note" id="histNote"></span></div>
     <div class="grid" id="histGrid"></div>
   </section>
@@ -518,17 +528,35 @@ window.addEventListener("DOMContentLoaded", function(){
     }
   })();
 
-  /* ---- 相关推荐：同分区优先，其次同频道，按播放量排序 ---- */
+  /* ---- 相关推荐：同分区精选横滚 + 更多推荐 ---- */
   (function renderRelated(){
     if(!v) return;
-    var same = V.filter(function(x){ return x.b !== v.b && x.n === v.n; });
-    var grp  = V.filter(function(x){ return x.b !== v.b && x.n !== v.n && x.grp === v.grp; });
-    var rest = V.filter(function(x){ return x.b !== v.b && x.grp !== v.grp; });
-    function byW(a,b){ return b.w - a.w; }
-    same.sort(byW); grp.sort(byW); rest.sort(byW);
-    var rel = same.concat(grp, rest).slice(0, 12);
-    $("relNote").textContent = rel.length + " 个视频";
-    $("relGrid").innerHTML = rel.map(cardHTML).join("");
+    var same = V.filter(function(x){ return x.b !== v.b && x.n === v.n; })
+      .sort(function(a,b){ return b.w - a.w; });
+    var sameRecent = V.filter(function(x){ return x.b !== v.b && x.n === v.n && (x.pd||0) > 0; })
+      .sort(function(a,b){ return b.pd - a.pd; });
+    var more = V.filter(function(x){ return x.b !== v.b && x.n !== v.n; })
+      .sort(function(a,b){ return b.w - a.w; }).slice(0, 16);
+
+    $("relNote").textContent = same.length + " 个同分区";
+    if(same.length){
+      var row = same.slice(0, 12);
+      $("relRow").innerHTML = row.map(cardHTML).join("");
+      var extra = sameRecent.filter(function(x){ return row.indexOf(x) < 0; }).slice(0, 8);
+      if(extra.length){
+        $("relMoreHead").hidden = false;
+        $("relMoreRow").hidden = false;
+        $("relMoreNote").textContent = "该分区最新 " + extra.length + " 条";
+        $("relMoreRow").innerHTML = extra.map(cardHTML).join("");
+      }
+    }else if(sameRecent.length){
+      $("relNote").textContent = "同分区暂无，已按最新发布推荐";
+      $("relRow").innerHTML = sameRecent.slice(0, 12).map(cardHTML).join("");
+    }
+    if(more.length){
+      $("relGrid").hidden = false;
+      $("relGrid").innerHTML = more.slice(0, 8).map(cardHTML).join("");
+    }
   })();
 
   /* ---- 随机播放 ---- */
